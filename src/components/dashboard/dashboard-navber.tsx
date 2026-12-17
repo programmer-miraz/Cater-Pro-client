@@ -1,23 +1,25 @@
-import React from 'react';
-import { SidebarTrigger } from '../ui/sidebar';
+import { LayoutDashboard } from "lucide-react";
+
+import { NavbarUser } from "@/components/dashboard/navbar-user";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 
 const DashboardNavbar = () => {
-    return (
-        <div>
-            <div className="flex items-center gap-3">
-                <SidebarTrigger className="size-9 cursor-pointer rounded-lg border border-blue-100 bg-white text-blue-600 shadow-sm transition hover:bg-blue-50 hover:text-blue-700" />
-                <span className="hidden h-5 w-px bg-blue-100 sm:block" />
-                <span className="hidden size-2 rounded-full bg-gradient-to-br from-blue-600 to-cyan-500 sm:block" />
+  return (
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-stone-200/80 bg-[#FCFBF7]/95 px-4 backdrop-blur sm:px-6">
+      {/* Mobile-e sidebar drawer khole, desktop-e collapse/expand kore. */}
+      <SidebarTrigger className="size-9 cursor-pointer rounded-lg border border-stone-200 bg-white text-stone-600 shadow-sm transition hover:bg-emerald-50 hover:text-emerald-900" />
 
+      <span className="h-5 w-px bg-stone-200" aria-hidden="true" />
 
-                
-                <h1 className="hidden text-base font-semibold tracking-tight text-slate-900 sm:block">
-                    Dashboard
-                </h1>
-            </div>
+      {/* Highlighted "Dashboard" badge */}
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-900 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.18em] text-white uppercase shadow-sm">
+        <LayoutDashboard className="size-3.5 text-[#E7C37A]" aria-hidden="true" />
+        Dashboard
+      </span>
 
-        </div>
-    );
+      <NavbarUser />
+    </header>
+  );
 };
 
 export default DashboardNavbar;

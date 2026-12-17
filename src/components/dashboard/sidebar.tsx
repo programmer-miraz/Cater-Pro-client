@@ -1,23 +1,115 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ArrowLeft, ChefHat } from "lucide-react";
+
 import {
-    Sidebar,
-    SidebarContent,
-    SidebarFooter,
-    SidebarGroup,
-    SidebarHeader,
-} from "@/components/ui/sidebar"
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarRail,
+  useSidebar,
+} from "@/components/ui/sidebar";
+import { SidebarSignOut } from "@/components/dashboard/sidebar-sign-out";
+import { useSession } from "@/lib/auth-client";
+import { dashboardNav, isNavItemActive } from "@/lib/dashboard-nav";
+import { normalizeRole } from "@/lib/user-role";
 
-export function Deshboard_Sidebar() {
-    return (
-        <Sidebar>
+export function DashboardSidebar() {
+  const pathname = usePathname();
+  const { setOpenMobile, isMobile } = useSidebar();
+  const { data: session, isPending } = useSession();
 
-            <SidebarHeader>
-                Header
-            </SidebarHeader>
-            <SidebarContent>
-                <SidebarGroup />
-                <SidebarGroup />
-            </SidebarContent>
-            <SidebarFooter />
-        </Sidebar>
-    )
+  // Role session theke ase - kokhono hardcode kora hoy na.
+  const role = normalizeRole(session?.user);
+  const navItems = dashboardNav[role];
+
+  return (
+    <Sidebar collapsible="icon" className="border-r border-stone-200/80">
+      <SidebarHeader className="border-b border-stone-200/70 px-3 py-3">
+        <Link
+          href="/"
+          className="flex cursor-pointer items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 group-data-[collapsible=icon]:justify-center"
+        >
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-900 text-[#E7C37A] shadow-sm">
+            <ChefHat className="size-5" aria-hidden="true" />
+          </span>
+          <span className="flex flex-col leading-none group-data-[collapsible=icon]:hidden">
+            <span className="text-[15px] font-semibold tracking-tight text-stone-900">
+              Cater<span className="text-emerald-800">Pro</span>
+            </span>
+            <span className="mt-1 text-[9px] font-medium tracking-[0.18em] text-stone-400 uppercase">
+              {role} panel
+            </span>
+          </span>
+        </Link>
+      </SidebarHeader>
+
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-[10px] font-semibold tracking-[0.16em] text-stone-400 uppercase">
+            Menu
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu className="gap-1">
+              {isPending
+                ? // Session load howar age skeleton - jate bhul menu na dekha jay.
+                  [0, 1, 2, 3].map((index) => (
+                    <SidebarMenuItem key={index}>
+                      <div className="h-8 w-full animate-pulse rounded-md bg-stone-100" />
+                    </SidebarMenuItem>
+                  ))
+                : navItems.map((navItem) => {
+                    const Icon = navItem.icon;
+                    const isActive = isNavItemActive(pathname, navItem);
+
+                    return (
+                      <SidebarMenuItem key={navItem.href}>
+                        <SidebarMenuButton
+                          render={<Link href={navItem.href} />}
+                          isActive={isActive}
+                          tooltip={navItem.label}
+                          onClick={() => {
+                            // Mobile-e navigate korar por sheet bondho hobe.
+                            if (isMobile) setOpenMobile(false);
+                          }}
+                          className="h-9 cursor-pointer rounded-lg"
+                        >
+                          <Icon aria-hidden="true" />
+                          <span>{navItem.label}</span>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  })}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+
+      <SidebarFooter className="gap-2 border-t border-stone-200/70 p-3">
+        {/* Public website-e ferot jaoar shortcut */}
+        <Link
+          href="/"
+          onClick={() => {
+            if (isMobile) setOpenMobile(false);
+          }}
+          className="flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-stone-200 bg-white text-[13px] font-medium text-stone-600 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:shadow-none"
+        >
+          <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
+          <span className="group-data-[collapsible=icon]:hidden">Back to site</span>
+        </Link>
+        <SidebarSignOut />
+      </SidebarFooter>
+
+      <SidebarRail />
+    </Sidebar>
+  );
 }

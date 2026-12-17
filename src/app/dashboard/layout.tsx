@@ -1,15 +1,15 @@
 import DashboardNavbar from "@/components/dashboard/dashboard-navber";
-import { Deshboard_Sidebar } from "@/components/dashboard/sidebar";
-import { SidebarProvider } from "@/components/ui/sidebar";
+import { DashboardSidebar } from "@/components/dashboard/sidebar";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 export default function Deshboard_Layout({ children }: { children: React.ReactNode }) {
     return (
         <SidebarProvider>
-            <Deshboard_Sidebar/>
-            <main className="flex-1">
-                <DashboardNavbar/>
-                {children}
-            </main>
+            <DashboardSidebar />
+            <SidebarInset className="bg-[#FCFBF7]">
+                <DashboardNavbar />
+                <div className="flex-1 p-4 sm:p-6 lg:p-8">{children}</div>
+            </SidebarInset>
         </SidebarProvider>
     )
 }
