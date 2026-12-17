@@ -23,6 +23,7 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -184,16 +185,18 @@ function UserMenu({
         className="w-60 rounded-xl border-stone-200 p-1.5 shadow-lg"
         style={{ visibility: dropdownOpen ? "visible" : "hidden", opacity: dropdownOpen ? 1 : 0 }}
       >
-        <DropdownMenuLabel className="flex flex-col gap-1 px-2 py-2">
-          <span className="truncate text-sm font-semibold text-stone-900">{name}</span>
-          <span className="truncate text-xs font-normal text-stone-500">{email}</span>
-          {role !== undefined && role !== null && role !== "" && (
-            <span className="text-xs font-medium text-emerald-600 truncate">
-              {role}
-            </span>
-          )}
-          <span className="text-xs text-stone-500 ml-2">·</span>
-        </DropdownMenuLabel>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="flex flex-col gap-1 px-2 py-2">
+            <span className="truncate text-sm font-semibold text-stone-900">{name}</span>
+            <span className="truncate text-xs font-normal text-stone-500">{email}</span>
+            {role !== undefined && role !== null && role !== "" && (
+              <span className="text-xs font-medium text-emerald-600 truncate">
+                {role}
+              </span>
+            )}
+            <span className="text-xs text-stone-500 ml-2">·</span>
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
         <DropdownMenuSeparator className="bg-stone-100" />
         <DropdownMenuItem
           render={<Link href={dashboardHref} />}
