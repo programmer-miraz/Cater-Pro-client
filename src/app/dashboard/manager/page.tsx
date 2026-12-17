@@ -1,11 +1,10 @@
-import React from 'react';
+import { DashboardPlaceholder } from "@/components/dashboard/dashboard-placeholder";
 
-const ManagerPage = () => {
-    return (
-        <div>
-            Manager
-        </div>
-    );
-};
-
-export default ManagerPage;
+export default function ManagerOverview() {
+  return (
+    <DashboardPlaceholder
+      title="Manager Overview"
+      description="Your packages, booking requests, confirmed events and revenue summary will appear here."
+    />
+  );
+}
