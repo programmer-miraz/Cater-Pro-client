@@ -10,3 +10,15 @@ export function getDashboardHref(user: unknown) {
   }
   return "/dashboard/customer";
 }
+
+// profile route helper: customer → /dashboard/customer/profile, manager → /dashboard/manager/profile, admin → undefined
+export function getProfileHref(user: unknown) {
+  const roleValue = (user as { role?: unknown } | null | undefined)?.role;
+  const role = typeof roleValue === "string" ? roleValue.toLowerCase() : "";
+
+  if (role === "admin") return undefined; // admin profile route invent korte na
+  if (role === "manager" || role === "catering-manager" || role === "catering_manager") {
+    return "/dashboard/manager/profile";
+  }
+  return "/dashboard/customer/profile"; // customer
+}

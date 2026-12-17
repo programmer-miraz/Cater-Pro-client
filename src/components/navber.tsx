@@ -3,10 +3,17 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { ChefHat, ChevronDown, LayoutDashboard, LogOut, Menu } from "lucide-react";
+import {
+  ChefHat,
+  ChevronDown,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  User,
+} from "lucide-react";
 
 import { signOut, useSession } from "@/lib/auth-client";
-import { getDashboardHref } from "@/lib/user-role";
+import { getDashboardHref, getProfileHref } from "@/lib/user-role";
 import { Button } from "@/components/ui/button";
 import {
   Avatar,
@@ -134,23 +141,31 @@ function UserMenu({
   email,
   image,
   dashboardHref,
+  profileHref,
   logoutError,
   isLoggingOut,
   onLogout,
+  role,
 }: {
   name: string;
   email: string;
   image: string | null | undefined;
   dashboardHref: string;
+  profileHref: string | undefined;
   logoutError: string;
   isLoggingOut: boolean;
   onLogout: () => void;
+  role: string | undefined;
 }) {
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         className="flex cursor-pointer items-center gap-2.5 rounded-full border border-stone-200 bg-white/80 py-1 pr-2.5 pl-1 shadow-sm outline-none transition-all hover:border-emerald-300 hover:bg-emerald-50/60 hover:shadow focus-visible:ring-2 focus-visible:ring-emerald-800"
         aria-label="Open account menu"
+        onMouseEnter={() => setDropdownOpen(true)}
+        onMouseLeave={() => setDropdownOpen(false)}
       >
         <Avatar size="sm" className="ring-2 ring-white">
           <AvatarImage src={image ?? undefined} alt={name} />
@@ -164,16 +179,39 @@ function UserMenu({
         <ChevronDown className="hidden size-3.5 text-stone-400 lg:block" aria-hidden="true" />
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-60 rounded-xl border-stone-200 p-1.5 shadow-lg">
+      <DropdownMenuContent
+        align="end"
+        className="w-60 rounded-xl border-stone-200 p-1.5 shadow-lg"
+        style={{ visibility: dropdownOpen ? "visible" : "hidden", opacity: dropdownOpen ? 1 : 0 }}
+      >
         <DropdownMenuLabel className="flex flex-col gap-1 px-2 py-2">
           <span className="truncate text-sm font-semibold text-stone-900">{name}</span>
           <span className="truncate text-xs font-normal text-stone-500">{email}</span>
+          {role !== undefined && role !== null && role !== "" && (
+            <span className="text-xs font-medium text-emerald-600 truncate">
+              {role}
+            </span>
+          )}
+          <span className="text-xs text-stone-500 ml-2">·</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-stone-100" />
-        <DropdownMenuItem render={<Link href={dashboardHref} />} className="rounded-lg px-2 py-2">
+        <DropdownMenuItem
+          render={<Link href={dashboardHref} />}
+          className="rounded-lg px-2 py-2"
+        >
           <LayoutDashboard className="size-4 text-emerald-700" aria-hidden="true" />
           Dashboard
         </DropdownMenuItem>
+        <DropdownMenuSeparator className="bg-stone-100" />
+        {profileHref && (
+          <DropdownMenuItem
+            render={<Link href={profileHref} />}
+            className="rounded-lg px-2 py-2"
+          >
+            <User className="size-4" aria-hidden="true" />
+            My Profile
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSeparator className="bg-stone-100" />
         <DropdownMenuItem
           variant="destructive"
@@ -202,9 +240,8 @@ export default function Navber() {
   const [logoutError, setLogoutError] = useState("");
 
   const user = session?.user;
-  const dashboardHref = getDashboardHref(
-    user as { role?: string } | null | undefined
-  );
+  const dashboardHref = getDashboardHref(user);
+  const profileHref = getProfileHref(user);
 
   async function handleLogout() {
     setLogoutError("");
@@ -240,9 +277,11 @@ export default function Navber() {
               email={user.email ?? ""}
               image={user.image}
               dashboardHref={dashboardHref}
+              profileHref={profileHref}
               logoutError={logoutError}
               isLoggingOut={isLoggingOut}
               onLogout={handleLogout}
+              role={(user as { role?: string })?.role ?? ""}
             />
           ) : (
             <GuestButtons />
