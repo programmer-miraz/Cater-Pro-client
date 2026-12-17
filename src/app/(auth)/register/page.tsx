@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { Eye, EyeOff } from "lucide-react";
 
 import AuthShell, { GoogleButton } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,6 @@ type FieldErrors = {
   email?: string;
   password?: string;
   confirmPassword?: string;
-  imageUrl?: string;
 };
 
 export default function RegisterPage() {
@@ -23,7 +23,8 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [imageUrl, setImageUrl] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState("");
   const [success, setSuccess] = useState("");
@@ -54,10 +55,6 @@ export default function RegisterPage() {
       nextErrors.confirmPassword = "Passwords do not match.";
     }
 
-    if (imageUrl.trim() && !/^https?:\/\//i.test(imageUrl.trim())) {
-      nextErrors.imageUrl = "Enter a valid URL starting with http:// or https://";
-    }
-
     return nextErrors;
   }
 
@@ -77,7 +74,6 @@ export default function RegisterPage() {
         name: name.trim(),
         email: email.trim(),
         password,
-        ...(imageUrl.trim() ? { image: imageUrl.trim() } : {}),
       });
 
       if (result.error) {
@@ -185,18 +181,29 @@ export default function RegisterPage() {
             <label htmlFor="password" className="block text-sm font-medium text-stone-700">
               Password
             </label>
-            <Input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              placeholder="At least 8 characters"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              aria-invalid={Boolean(errors.password)}
-              aria-describedby={errors.password ? "password-error" : undefined}
-              className="mt-1.5 h-11 rounded-xl border-stone-300 bg-white px-3.5 text-sm focus-visible:border-emerald-800 focus-visible:ring-emerald-800/20"
-            />
+            <div className="relative mt-1.5">
+              <Input
+                id="password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="new-password"
+                placeholder="At least 8 characters"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                aria-invalid={Boolean(errors.password)}
+                aria-describedby={errors.password ? "password-error" : undefined}
+                className="h-11 rounded-xl border-stone-300 bg-white px-3.5 pr-10 text-sm focus-visible:border-emerald-800 focus-visible:ring-emerald-800/20"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((current) => !current)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                className="absolute top-1/2 right-2 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-stone-400 transition hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-emerald-800"
+              >
+                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              </button>
+            </div>
             {errors.password && (
               <p id="password-error" role="alert" className="mt-1.5 text-xs text-red-600">
                 {errors.password}
@@ -208,46 +215,35 @@ export default function RegisterPage() {
             <label htmlFor="confirmPassword" className="block text-sm font-medium text-stone-700">
               Confirm password
             </label>
-            <Input
-              id="confirmPassword"
-              name="confirmPassword"
-              type="password"
-              autoComplete="new-password"
-              placeholder="Repeat your password"
-              value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.target.value)}
-              aria-invalid={Boolean(errors.confirmPassword)}
-              aria-describedby={errors.confirmPassword ? "confirm-error" : undefined}
-              className="mt-1.5 h-11 rounded-xl border-stone-300 bg-white px-3.5 text-sm focus-visible:border-emerald-800 focus-visible:ring-emerald-800/20"
-            />
+            <div className="relative mt-1.5">
+              <Input
+                id="confirmPassword"
+                name="confirmPassword"
+                type={showConfirmPassword ? "text" : "password"}
+                autoComplete="new-password"
+                placeholder="Repeat your password"
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                aria-invalid={Boolean(errors.confirmPassword)}
+                aria-describedby={errors.confirmPassword ? "confirm-error" : undefined}
+                className="h-11 rounded-xl border-stone-300 bg-white px-3.5 pr-10 text-sm focus-visible:border-emerald-800 focus-visible:ring-emerald-800/20"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword((current) => !current)}
+                aria-label={showConfirmPassword ? "Hide confirmation" : "Show confirmation"}
+                aria-pressed={showConfirmPassword}
+                className="absolute top-1/2 right-2 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-stone-400 transition hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-emerald-800"
+              >
+                {showConfirmPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              </button>
+            </div>
             {errors.confirmPassword && (
               <p id="confirm-error" role="alert" className="mt-1.5 text-xs text-red-600">
                 {errors.confirmPassword}
               </p>
             )}
           </div>
-        </div>
-
-        <div>
-          <label htmlFor="imageUrl" className="block text-sm font-medium text-stone-700">
-            Profile image URL <span className="font-normal text-stone-400">(optional)</span>
-          </label>
-          <Input
-            id="imageUrl"
-            name="imageUrl"
-            type="url"
-            placeholder="https://example.com/photo.jpg"
-            value={imageUrl}
-            onChange={(event) => setImageUrl(event.target.value)}
-            aria-invalid={Boolean(errors.imageUrl)}
-            aria-describedby={errors.imageUrl ? "image-error" : undefined}
-            className="mt-1.5 h-11 rounded-xl border-stone-300 bg-white px-3.5 text-sm focus-visible:border-emerald-800 focus-visible:ring-emerald-800/20"
-          />
-          {errors.imageUrl && (
-            <p id="image-error" role="alert" className="mt-1.5 text-xs text-red-600">
-              {errors.imageUrl}
-            </p>
-          )}
         </div>
 
         {formError && (
@@ -270,7 +266,7 @@ export default function RegisterPage() {
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="h-11 w-full rounded-xl bg-emerald-900 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 disabled:opacity-60"
+          className="h-11 w-full cursor-pointer rounded-xl bg-emerald-900 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? "Creating account..." : "Create account"}
         </Button>

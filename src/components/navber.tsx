@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { ChefHat, LayoutDashboard, LogOut, Menu } from "lucide-react";
+import { ChefHat, ChevronDown, LayoutDashboard, LogOut, Menu } from "lucide-react";
 
 import { signOut, useSession } from "@/lib/auth-client";
 import { getDashboardHref } from "@/lib/user-role";
@@ -51,7 +51,7 @@ function Brand() {
   return (
     <Link
       href="/"
-      className="flex items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-800"
+      className="flex cursor-pointer items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-800"
     >
       <span className="flex size-10 items-center justify-center rounded-2xl bg-emerald-900 text-[#E7C37A] shadow-sm ring-1 ring-emerald-950/10">
         <ChefHat className="size-[22px]" aria-hidden="true" />
@@ -79,7 +79,7 @@ function NavLinks({ pathname }: { pathname: string }) {
             key={link.href}
             href={link.href}
             aria-current={isActive ? "page" : undefined}
-            className={`relative rounded-full px-4 py-2 text-[13px] font-medium transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
+            className={`relative cursor-pointer rounded-full px-4 py-2 text-[13px] font-medium transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${
               isActive
                 ? "bg-emerald-50 text-emerald-900 shadow-[inset_0_0_0_1px_rgba(6,78,59,0.08)]"
                 : "text-stone-600 hover:bg-emerald-50/70 hover:text-emerald-900"
@@ -111,7 +111,7 @@ function GuestButtons({ inSheet = false }: { inSheet?: boolean }) {
       <Button
         variant="outline"
         size="sm"
-        className="rounded-full border-stone-300 bg-white/70 text-stone-700 hover:border-emerald-800 hover:bg-emerald-50 hover:text-emerald-900"
+        className="cursor-pointer rounded-full border-stone-300 bg-white/70 text-stone-700 transition hover:border-emerald-800 hover:bg-emerald-50 hover:text-emerald-900"
         render={<Link href="/login" />}
         nativeButton={false}
       >
@@ -149,7 +149,7 @@ function UserMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="flex items-center gap-2.5 rounded-full p-0.5 outline-none transition hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-emerald-800"
+        className="flex cursor-pointer items-center gap-2.5 rounded-full border border-stone-200 bg-white/80 py-1 pr-2.5 pl-1 shadow-sm outline-none transition-all hover:border-emerald-300 hover:bg-emerald-50/60 hover:shadow focus-visible:ring-2 focus-visible:ring-emerald-800"
         aria-label="Open account menu"
       >
         <Avatar size="sm" className="ring-2 ring-white">
@@ -161,6 +161,7 @@ function UserMenu({
         <span className="hidden max-w-32 truncate text-[13px] font-medium text-stone-700 lg:block">
           {name}
         </span>
+        <ChevronDown className="hidden size-3.5 text-stone-400 lg:block" aria-hidden="true" />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-60 rounded-xl border-stone-200 p-1.5 shadow-lg">

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { Eye, EyeOff } from "lucide-react";
 
 import AuthShell, { GoogleButton } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState("");
   const [success, setSuccess] = useState("");
@@ -137,18 +139,29 @@ export default function LoginPage() {
           <label htmlFor="password" className="block text-sm font-medium text-stone-700">
             Password
           </label>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            placeholder="Enter your password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            aria-invalid={Boolean(errors.password)}
-            aria-describedby={errors.password ? "password-error" : undefined}
-            className="mt-1.5 h-11 rounded-xl border-stone-300 bg-white px-3.5 text-sm focus-visible:border-emerald-800 focus-visible:ring-emerald-800/20"
-          />
+          <div className="relative mt-1.5">
+            <Input
+              id="password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? "password-error" : undefined}
+              className="h-11 rounded-xl border-stone-300 bg-white px-3.5 pr-10 text-sm focus-visible:border-emerald-800 focus-visible:ring-emerald-800/20"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((current) => !current)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
+              className="absolute top-1/2 right-2 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-stone-400 transition hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-emerald-800"
+            >
+              {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            </button>
+          </div>
           {errors.password && (
             <p id="password-error" role="alert" className="mt-1.5 text-xs text-red-600">
               {errors.password}
@@ -176,7 +189,7 @@ export default function LoginPage() {
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="h-11 w-full rounded-xl bg-emerald-900 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 disabled:opacity-60"
+          className="h-11 w-full cursor-pointer rounded-xl bg-emerald-900 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? "Signing in..." : "Sign in"}
         </Button>

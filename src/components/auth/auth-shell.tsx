@@ -35,7 +35,7 @@ export function GoogleButton({
       variant="outline"
       disabled={disabled}
       onClick={onClick}
-      className="h-11 w-full rounded-xl border-stone-300 bg-white text-sm font-medium text-stone-700 hover:border-emerald-800 hover:bg-emerald-50 hover:text-emerald-900"
+      className="h-11 w-full cursor-pointer rounded-xl border-stone-300 bg-white text-sm font-medium text-stone-700 transition hover:border-emerald-800 hover:bg-emerald-50 hover:text-emerald-900 disabled:cursor-not-allowed"
     >
       <GoogleIcon className="size-4" />
       {label}
