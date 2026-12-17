@@ -155,11 +155,28 @@ function UserMenu({
   profileHref: string | undefined;
   logoutError: string;
   isLoggingOut: boolean;
-  onLogout: () => void;
+  onLogout: () => Promise<boolean>;
   role: string | undefined;
 }) {
+  // Menu open/close ami nijei control kori.
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Sign-out chalte thakle bahir theke click korleo menu bondho hobe na.
+  function handleOpenChange(open: boolean) {
+    if (!open && isLoggingOut) return;
+    setMenuOpen(open);
+  }
+
+  async function handleLogoutClick() {
+    const success = await onLogout();
+
+    // Sign-out succeed korle menu bondho hobe (tarpor redirect hobe)।
+    // Fail korle menu open-i thakbe, jate error message dekhа jay.
+    if (success) setMenuOpen(false);
+  }
+
   return (
-    <DropdownMenu>
+    <DropdownMenu open={menuOpen} onOpenChange={handleOpenChange}>
       <DropdownMenuTrigger
         className="flex cursor-pointer items-center gap-2.5 rounded-full border border-stone-200 bg-white/80 py-1 pr-2.5 pl-1 shadow-sm outline-none transition-all hover:border-emerald-300 hover:bg-emerald-50/60 hover:shadow focus-visible:ring-2 focus-visible:ring-emerald-800"
         aria-label="Open account menu"
@@ -214,7 +231,9 @@ function UserMenu({
         <DropdownMenuItem
           variant="destructive"
           disabled={isLoggingOut}
-          onClick={onLogout}
+          // Base UI default-e item click-e menu bondho kore; sign-out somoy seta cai na.
+          closeOnClick={false}
+          onClick={handleLogoutClick}
           className="rounded-lg px-2 py-2"
         >
           <LogOut aria-hidden="true" />
@@ -236,12 +255,15 @@ export default function Navber() {
   const { data: session, isPending } = useSession();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
+  // Mobile sheet open/close control.
+  const [sheetOpen, setSheetOpen] = useState(false);
 
   const user = session?.user;
   const dashboardHref = getDashboardHref(user);
   const profileHref = getProfileHref(user);
 
-  async function handleLogout() {
+  // Return kore true/false, jate caller bujhte pare sign-out holo ki hoyni.
+  async function handleLogout(): Promise<boolean> {
     setLogoutError("");
     setIsLoggingOut(true);
 
@@ -249,15 +271,23 @@ export default function Navber() {
       const result = await signOut();
       if (result.error) {
         setLogoutError("Logout failed. Please try again.");
-        return;
+        return false;
       }
-      router.push("/login");
+      router.push("/");
       router.refresh();
+      return true;
     } catch {
       setLogoutError("Logout failed. Please try again.");
+      return false;
     } finally {
       setIsLoggingOut(false);
     }
+  }
+
+  async function handleMobileLogout() {
+    // Sign-out cholakalin sheet khola thakbe; fail korle error ekhane-i dekhabe.
+    const success = await handleLogout();
+    if (success) setSheetOpen(false);
   }
 
   return (
@@ -286,7 +316,7 @@ export default function Navber() {
           )}
         </div>
 
-        <Sheet>
+        <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
           <SheetTrigger
             render={
               <Button
@@ -366,7 +396,7 @@ export default function Navber() {
                     size="sm"
                     className="w-full rounded-full border-stone-300 bg-white/70 text-stone-700 hover:border-emerald-800 hover:bg-emerald-50 hover:text-emerald-900"
                     disabled={isLoggingOut}
-                    onClick={handleLogout}
+                    onClick={handleMobileLogout}
                   >
                     <LogOut aria-hidden="true" />
                     {isLoggingOut ? "Signing out..." : "Logout"}
