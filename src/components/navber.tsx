@@ -251,7 +251,7 @@ export default function Navber() {
         setLogoutError("Logout failed. Please try again.");
         return;
       }
-      router.push("/");
+      router.push("/login");
       router.refresh();
     } catch {
       setLogoutError("Logout failed. Please try again.");
