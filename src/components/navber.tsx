@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   ChefHat,
@@ -12,7 +12,8 @@ import {
   User,
 } from "lucide-react";
 
-import { signOut, useSession } from "@/lib/auth-client";
+import { useSignOut } from "@/hooks/use-sign-out";
+import { useSession } from "@/lib/auth-client";
 import { getDashboardHref, getProfileHref } from "@/lib/user-role";
 import { Button } from "@/components/ui/button";
 import {
@@ -206,7 +207,7 @@ function UserMenu({
                 {role}
               </span>
             )}
-            <span className="text-xs text-stone-500 ml-2">·</span>
+        
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator className="bg-stone-100" />
@@ -251,10 +252,9 @@ function UserMenu({
 
 export default function Navber() {
   const pathname = usePathname();
-  const router = useRouter();
   const { data: session, isPending } = useSession();
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const [logoutError, setLogoutError] = useState("");
+  // Sign-out logic shared hook-e - dashboard sidebar-o same hook use kore.
+  const { handleSignOut, isSigningOut, signOutError } = useSignOut();
   // Mobile sheet open/close control.
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -262,31 +262,9 @@ export default function Navber() {
   const dashboardHref = getDashboardHref(user);
   const profileHref = getProfileHref(user);
 
-  // Return kore true/false, jate caller bujhte pare sign-out holo ki hoyni.
-  async function handleLogout(): Promise<boolean> {
-    setLogoutError("");
-    setIsLoggingOut(true);
-
-    try {
-      const result = await signOut();
-      if (result.error) {
-        setLogoutError("Logout failed. Please try again.");
-        return false;
-      }
-      router.push("/");
-      router.refresh();
-      return true;
-    } catch {
-      setLogoutError("Logout failed. Please try again.");
-      return false;
-    } finally {
-      setIsLoggingOut(false);
-    }
-  }
-
   async function handleMobileLogout() {
     // Sign-out cholakalin sheet khola thakbe; fail korle error ekhane-i dekhabe.
-    const success = await handleLogout();
+    const success = await handleSignOut();
     if (success) setSheetOpen(false);
   }
 
@@ -306,9 +284,9 @@ export default function Navber() {
               image={user.image}
               dashboardHref={dashboardHref}
               profileHref={profileHref}
-              logoutError={logoutError}
-              isLoggingOut={isLoggingOut}
-              onLogout={handleLogout}
+              logoutError={signOutError}
+              isLoggingOut={isSigningOut}
+              onLogout={handleSignOut}
               role={(user as { role?: string })?.role ?? ""}
             />
           ) : (
@@ -395,15 +373,15 @@ export default function Navber() {
                     variant="outline"
                     size="sm"
                     className="w-full rounded-full border-stone-300 bg-white/70 text-stone-700 hover:border-emerald-800 hover:bg-emerald-50 hover:text-emerald-900"
-                    disabled={isLoggingOut}
+                    disabled={isSigningOut}
                     onClick={handleMobileLogout}
                   >
                     <LogOut aria-hidden="true" />
-                    {isLoggingOut ? "Signing out..." : "Logout"}
+                    {isSigningOut ? "Signing out..." : "Logout"}
                   </Button>
-                  {logoutError && (
+                  {signOutError && (
                     <p className="text-xs text-destructive" role="alert">
-                      {logoutError}
+                      {signOutError}
                     </p>
                   )}
                 </div>
