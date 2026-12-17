@@ -158,15 +158,11 @@ function UserMenu({
   onLogout: () => void;
   role: string | undefined;
 }) {
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         className="flex cursor-pointer items-center gap-2.5 rounded-full border border-stone-200 bg-white/80 py-1 pr-2.5 pl-1 shadow-sm outline-none transition-all hover:border-emerald-300 hover:bg-emerald-50/60 hover:shadow focus-visible:ring-2 focus-visible:ring-emerald-800"
         aria-label="Open account menu"
-        onMouseEnter={() => setDropdownOpen(true)}
-        onMouseLeave={() => setDropdownOpen(false)}
       >
         <Avatar size="sm" className="ring-2 ring-white">
           <AvatarImage src={image ?? undefined} alt={name} />
@@ -183,7 +179,6 @@ function UserMenu({
       <DropdownMenuContent
         align="end"
         className="w-60 rounded-xl border-stone-200 p-1.5 shadow-lg"
-        style={{ visibility: dropdownOpen ? "visible" : "hidden", opacity: dropdownOpen ? 1 : 0 }}
       >
         <DropdownMenuGroup>
           <DropdownMenuLabel className="flex flex-col gap-1 px-2 py-2">
