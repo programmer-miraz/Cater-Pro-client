@@ -4,9 +4,16 @@ import { AlertCircle, CalendarCheck } from "lucide-react";
 import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
 import { CancelBookingButton } from "@/components/bookings/cancel-booking-button";
 import { serverApiFetch } from "@/lib/api-server";
-import type { Booking } from "@/lib/catering-types";
+import type { Booking, Transaction } from "@/lib/catering-types";
 
 export const instant = false;
+
+const transactionStyles: Record<string, string> = {
+  paid: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+  pending: "bg-amber-50 text-amber-800 ring-amber-200",
+  failed: "bg-red-50 text-red-700 ring-red-200",
+  refunded: "bg-stone-100 text-stone-700 ring-stone-200",
+};
 
 const statuses = [
   { value: "", label: "All" },
@@ -44,6 +51,15 @@ export default async function CustomerBookingsPage({
     meta = response.meta ?? meta;
   } catch (caught) {
     errorMessage = caught instanceof Error ? caught.message : "Could not load your bookings.";
+  }
+
+  // Payment history - shudhu nijer transaction gulo।
+  let transactions: Transaction[] = [];
+  let transactionError = "";
+  try {
+    transactions = (await serverApiFetch<Transaction[]>("/payments/my")).data;
+  } catch (caught) {
+    transactionError = caught instanceof Error ? caught.message : "Could not load payment history.";
   }
 
   const filterHref = (value: string) => (value ? `?status=${value}` : "?");
@@ -150,6 +166,47 @@ export default async function CustomerBookingsPage({
           </div>
         </div>
       )}
+
+      {/* ---------- Payment History ---------- */}
+      <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+        <h3 className="text-sm font-semibold text-stone-900">Payment History</h3>
+
+        {transactionError ? (
+          <p className="mt-2 text-xs text-red-600" role="alert">
+            {transactionError}
+          </p>
+        ) : transactions.length === 0 ? (
+          <p className="mt-2 text-xs text-stone-400">
+            No payments yet. After your event is completed you can pay from the booking details.
+          </p>
+        ) : (
+          <ul className="mt-3 divide-y divide-stone-100">
+            {transactions.map((tx) => (
+              <li key={tx._id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                <div className="min-w-0">
+                  <p className="font-mono text-xs text-stone-700">
+                    {tx.transactionId.slice(0, 24)}...
+                  </p>
+                  <p className="text-[11px] text-stone-400">
+                    Booking #{String(tx.bookingId).slice(-8).toUpperCase()} ·{" "}
+                    {new Date(tx.createdAt).toLocaleDateString()} · {tx.method}
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-sm font-semibold text-emerald-900">
+                    ৳{tx.amount.toLocaleString()}
+                  </span>
+                  <span
+                    className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ${transactionStyles[tx.status] ?? transactionStyles.pending}`}
+                  >
+                    {tx.status}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }
