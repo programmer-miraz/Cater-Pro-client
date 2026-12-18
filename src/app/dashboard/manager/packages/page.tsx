@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { AlertCircle, PackagePlus, UtensilsCrossed } from "lucide-react";
+import { AlertCircle, PackagePlus, Users, UtensilsCrossed } from "lucide-react";
 
+import { DeletePackageButton } from "@/components/manager/delete-package-button";
+import { EditPackageDialog } from "@/components/manager/edit-package-dialog";
 import { serverApiFetch } from "@/lib/api-server";
 import type { CateringPackage } from "@/lib/catering-types";
 
@@ -9,10 +11,16 @@ export const instant = false;
 
 export default async function ManagerPackagesPage() {
   let packages: CateringPackage[] = [];
+  let categories: string[] = [];
   let errorMessage = "";
 
   try {
-    packages = (await serverApiFetch<CateringPackage[]>("/manager/packages")).data;
+    const [packagesResponse, categoriesResponse] = await Promise.all([
+      serverApiFetch<CateringPackage[]>("/manager/packages"),
+      serverApiFetch<string[]>("/packages/categories", { auth: false }),
+    ]);
+    packages = packagesResponse.data;
+    categories = categoriesResponse.data;
   } catch (caught) {
     errorMessage = caught instanceof Error ? caught.message : "Could not load your packages.";
   }
@@ -51,50 +59,62 @@ export default async function ManagerPackagesPage() {
           </Link>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        // Ek-ek kore nicher dike (single column horizontal rows)।
+        <ul className="space-y-3">
           {packages.map((pkg) => (
-            <article
-              key={pkg._id}
-              className="flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:shadow-md"
-            >
-              <div className="relative aspect-[16/9] w-full bg-stone-100">
-                {pkg.image ? (
-                  <Image src={pkg.image} alt={pkg.name} fill sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
-                ) : (
-                  <div className="flex h-full items-center justify-center text-stone-300">
-                    <UtensilsCrossed className="size-8" aria-hidden="true" />
-                  </div>
-                )}
-                <span
-                  className={`absolute top-2.5 left-2.5 rounded-full px-2.5 py-1 text-[10px] font-semibold shadow-sm ${
-                    pkg.visible === false ? "bg-red-50 text-red-700" : "bg-white/95 text-emerald-800"
-                  }`}
-                >
-                  {pkg.visible === false ? "Archived" : "Public"}
-                </span>
-              </div>
-
-              <div className="flex flex-1 flex-col gap-1.5 p-4">
-                <p className="text-[11px] font-medium text-stone-400">{pkg.category}</p>
-                <h3 className="line-clamp-1 text-sm font-semibold text-stone-900">{pkg.name}</h3>
-                <p className="line-clamp-2 text-xs text-stone-500">{pkg.description}</p>
-                <div className="mt-auto flex items-center justify-between pt-2">
-                  <p className="text-sm font-semibold text-emerald-900">
-                    ৳{pkg.pricePerPerson.toLocaleString()}
-                    <span className="text-[10px] font-normal text-stone-400"> /person</span>
-                  </p>
-                  <p className="text-[10px] text-stone-400">Min {pkg.minGuests} guests</p>
+            <li key={pkg._id}>
+              <article className="flex flex-col gap-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm transition hover:shadow-md sm:flex-row sm:items-center">
+                {/* Bampashe image */}
+                <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-xl bg-stone-100 sm:aspect-[4/3] sm:w-40">
+                  {pkg.image ? (
+                    <Image
+                      src={pkg.image}
+                      alt={pkg.name}
+                      fill
+                      sizes="(min-width: 640px) 160px, 100vw"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-stone-300">
+                      <UtensilsCrossed className="size-8" aria-hidden="true" />
+                    </div>
+                  )}
+                  <span
+                    className={`absolute top-2 left-2 rounded-full px-2.5 py-1 text-[10px] font-semibold shadow-sm ${
+                      pkg.visible === false ? "bg-red-50 text-red-700" : "bg-white/95 text-emerald-800"
+                    }`}
+                  >
+                    {pkg.visible === false ? "Archived" : "Public"}
+                  </span>
                 </div>
-                <Link
-                  href={`/dashboard/manager/packages/${pkg._id}`}
-                  className="mt-1 rounded-lg border border-stone-200 py-1.5 text-center text-xs font-semibold text-stone-700 transition hover:bg-stone-50"
-                >
-                  Manage
-                </Link>
-              </div>
-            </article>
+
+                {/* Majhe info */}
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-medium text-stone-400">{pkg.category}</p>
+                  <h3 className="line-clamp-1 text-sm font-semibold text-stone-900">{pkg.name}</h3>
+                  <p className="line-clamp-2 text-xs text-stone-500">{pkg.description}</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
+                    <span className="font-semibold text-emerald-900">
+                      ৳{pkg.pricePerPerson.toLocaleString()}
+                      <span className="text-[10px] font-normal text-stone-400"> /person</span>
+                    </span>
+                    <span className="flex items-center gap-1 text-[11px] text-stone-400">
+                      <Users className="size-3" aria-hidden="true" />
+                      Min {pkg.minGuests} guests
+                    </span>
+                    <span className="text-[11px] text-stone-400">{pkg.menuItems.length} menu items</span>
+                  </div>
+                </div>
+
+                {/* Danpashe Edit (dialog) + Delete */}
+                <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                  <EditPackageDialog pkg={pkg} categories={categories} />
+                  <DeletePackageButton packageId={pkg._id} />
+                </div>
+              </article>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   );

@@ -34,9 +34,12 @@ type Errors = {
 export function PackageForm({
   pkg,
   categories,
+  onSaved,
 }: {
   pkg?: CateringPackage;
   categories: string[];
+  // Edit save hole caller (jemon sheet) ei callback pai।
+  onSaved?: () => void;
 }) {
   const router = useRouter();
   const isEdit = Boolean(pkg);
@@ -136,6 +139,7 @@ export function PackageForm({
       if (isEdit && pkg) {
         await apiFetch(`/manager/packages/${pkg._id}`, { method: "PATCH", body: payload });
         toast.success("Package updated successfully");
+        onSaved?.();
         router.refresh();
       } else {
         const response = await apiFetch<CateringPackage>("/manager/packages", {
@@ -167,20 +171,26 @@ export function PackageForm({
 
         <label className="flex flex-col gap-1.5 text-sm font-medium text-stone-700">
           Catering category *
-          <input
-            type="text"
-            list="catering-categories"
+          <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            placeholder="e.g. Wedding Catering"
             aria-invalid={Boolean(errors.category)}
             className={fieldClass}
-          />
-          <datalist id="catering-categories">
-            {categories.map((item) => (
-              <option key={item} value={item} />
+          >
+            <option value="">Select a category</option>
+            {/* Purono package-er category list-e na thakle oo dekhabe */}
+            {(category && !categories.includes(category)
+              ? [category, ...categories]
+              : categories
+            ).map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
             ))}
-          </datalist>
+          </select>
+          <span className="text-[11px] font-normal text-stone-400">
+            Categories are created by the platform admin.
+          </span>
           {errors.category && <span className="text-xs font-normal text-red-600">{errors.category}</span>}
         </label>
 
