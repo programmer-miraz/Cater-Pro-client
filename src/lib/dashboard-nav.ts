@@ -28,6 +28,7 @@ export const dashboardNav: Record<UserRole, DashboardNavItem[]> = {
     { label: "Overview", href: "/dashboard/customer", icon: LayoutDashboard },
     { label: "Explore Packages", href: "/dashboard/customer/packages", icon: PackageSearch },
     { label: "My Bookings", href: "/dashboard/customer/bookings", icon: CalendarCheck },
+    { label: "Payment History", href: "/dashboard/customer/payments", icon: Receipt },
     { label: "Profile", href: "/dashboard/customer/profile", icon: User },
   ],
   manager: [

@@ -1,19 +1,13 @@
+import Image from "next/image";
 import Link from "next/link";
-import { AlertCircle, CalendarCheck } from "lucide-react";
+import { AlertCircle, CalendarCheck, UtensilsCrossed } from "lucide-react";
 
 import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
 import { CancelBookingButton } from "@/components/bookings/cancel-booking-button";
 import { serverApiFetch } from "@/lib/api-server";
-import type { Booking, Transaction } from "@/lib/catering-types";
+import type { Booking, CustomerStats } from "@/lib/catering-types";
 
 export const instant = false;
-
-const transactionStyles: Record<string, string> = {
-  paid: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  pending: "bg-amber-50 text-amber-800 ring-amber-200",
-  failed: "bg-red-50 text-red-700 ring-red-200",
-  refunded: "bg-stone-100 text-stone-700 ring-stone-200",
-};
 
 const statuses = [
   { value: "", label: "All" },
@@ -53,14 +47,14 @@ export default async function CustomerBookingsPage({
     errorMessage = caught instanceof Error ? caught.message : "Could not load your bookings.";
   }
 
-  // Payment history - shudhu nijer transaction gulo।
-  let transactions: Transaction[] = [];
-  let transactionError = "";
+  // Filter tab-e count dekhano jonno status-wise count।
+  let statusCounts: Record<string, number> = {};
   try {
-    transactions = (await serverApiFetch<Transaction[]>("/payments/my")).data;
-  } catch (caught) {
-    transactionError = caught instanceof Error ? caught.message : "Could not load payment history.";
+    statusCounts = (await serverApiFetch<CustomerStats>("/bookings/my/stats")).data.statusCounts ?? {};
+  } catch {
+    statusCounts = {};
   }
+  const totalCount = Object.values(statusCounts).reduce((sum, count) => sum + count, 0);
 
   const filterHref = (value: string) => (value ? `?status=${value}` : "?");
 
@@ -80,19 +74,31 @@ export default async function CustomerBookingsPage({
       </div>
 
       <div className="flex flex-wrap gap-1.5">
-        {statuses.map((item) => (
-          <Link
-            key={item.value}
-            href={filterHref(item.value)}
-            className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
-              status === item.value
-                ? "bg-emerald-900 text-white"
-                : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
-            }`}
-          >
-            {item.label}
-          </Link>
-        ))}
+        {statuses.map((item) => {
+          const count = item.value ? (statusCounts[item.value] ?? 0) : totalCount;
+
+          return (
+            <Link
+              key={item.value}
+              href={filterHref(item.value)}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                status === item.value
+                  ? "bg-emerald-900 text-white"
+                  : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
+              }`}
+            >
+              {item.label}
+              {/* Koto gulo ei status-e ache */}
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+                  status === item.value ? "bg-white/20 text-white" : "bg-stone-100 text-stone-500"
+                }`}
+              >
+                {count}
+              </span>
+            </Link>
+          );
+        })}
       </div>
 
       {errorMessage ? (
@@ -115,19 +121,50 @@ export default async function CustomerBookingsPage({
               key={booking._id}
               className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm"
             >
-              <div className="min-w-0">
-                <p className="text-[11px] font-medium tracking-wide text-stone-400 uppercase">
-                  #{booking._id.slice(-8).toUpperCase()}
-                </p>
-                <p className="truncate text-sm font-semibold text-stone-900">{booking.packageName}</p>
-                <p className="text-xs text-stone-500">
-                  {new Date(booking.eventDate).toLocaleDateString()} · {booking.guestCount} guests ·{" "}
-                  <span className="font-semibold text-emerald-900">৳{booking.totalAmount.toLocaleString()}</span>
-                </p>
+              <div className="flex min-w-0 items-center gap-3">
+                {/* Bam pashe package image */}
+                <div className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-stone-100">
+                  {booking.packageImage ? (
+                    <Image
+                      src={booking.packageImage}
+                      alt={booking.packageName}
+                      fill
+                      sizes="56px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-stone-300">
+                      <UtensilsCrossed className="size-5" aria-hidden="true" />
+                    </div>
+                  )}
+                </div>
+
+                <div className="min-w-0">
+                  <p className="text-[11px] font-medium tracking-wide text-stone-400 uppercase">
+                    #{booking._id.slice(-8).toUpperCase()}
+                  </p>
+                  <p className="truncate text-sm font-semibold text-stone-900">{booking.packageName}</p>
+                  <p className="text-xs text-stone-500">
+                    {new Date(booking.eventDate).toLocaleDateString()} · {booking.guestCount} guests ·{" "}
+                    <span className="font-semibold text-emerald-900">৳{booking.totalAmount.toLocaleString()}</span>
+                  </p>
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
                 <BookingStatusBadge status={booking.status} />
+                {/* Completed booking-er pashe payment status */}
+                {booking.status === "completed" && (
+                  <span
+                    className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ${
+                      booking.paymentStatus === "paid"
+                        ? "bg-emerald-50 text-emerald-800 ring-emerald-200"
+                        : "bg-amber-50 text-amber-800 ring-amber-200"
+                    }`}
+                  >
+                    {booking.paymentStatus === "paid" ? "Paid" : "Unpaid"}
+                  </span>
+                )}
                 {booking.status === "pending" && <CancelBookingButton bookingId={booking._id} />}
                 <Link
                   href={`/dashboard/customer/bookings/${booking._id}`}
@@ -167,46 +204,6 @@ export default async function CustomerBookingsPage({
         </div>
       )}
 
-      {/* ---------- Payment History ---------- */}
-      <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-        <h3 className="text-sm font-semibold text-stone-900">Payment History</h3>
-
-        {transactionError ? (
-          <p className="mt-2 text-xs text-red-600" role="alert">
-            {transactionError}
-          </p>
-        ) : transactions.length === 0 ? (
-          <p className="mt-2 text-xs text-stone-400">
-            No payments yet. After your event is completed you can pay from the booking details.
-          </p>
-        ) : (
-          <ul className="mt-3 divide-y divide-stone-100">
-            {transactions.map((tx) => (
-              <li key={tx._id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                <div className="min-w-0">
-                  <p className="font-mono text-xs text-stone-700">
-                    {tx.transactionId.slice(0, 24)}...
-                  </p>
-                  <p className="text-[11px] text-stone-400">
-                    Booking #{String(tx.bookingId).slice(-8).toUpperCase()} ·{" "}
-                    {new Date(tx.createdAt).toLocaleDateString()} · {tx.method}
-                  </p>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-sm font-semibold text-emerald-900">
-                    ৳{tx.amount.toLocaleString()}
-                  </span>
-                  <span
-                    className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ${transactionStyles[tx.status] ?? transactionStyles.pending}`}
-                  >
-                    {tx.status}
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
     </div>
   );
 }

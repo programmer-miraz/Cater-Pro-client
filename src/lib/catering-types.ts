@@ -54,6 +54,29 @@ export type BookingWithCustomer = Booking & {
   customer: { name: string; email: string } | null;
 };
 
+export type AdminUser = {
+  id: string;
+  name: string;
+  email: string;
+  image: string | null;
+  role: string;
+  emailVerified: boolean;
+  createdAt: string | null;
+};
+
+export type AdminOverview = {
+  totalCustomers: number;
+  totalManagers: number;
+  totalAdmins: number;
+  totalPackages: number;
+  totalBookings: number;
+  pendingBookings: number;
+  completedBookings: number;
+  totalRevenue: number;
+  successfulTransactions: number;
+  recentBookings: BookingWithCustomer[];
+};
+
 export type ManagerOverview = {
   totalPackages: number;
   totalBookings: number;
@@ -89,5 +112,7 @@ export type CustomerStats = {
   completed: number;
   cancelled: number;
   rejected: number;
+  // Status onujai count (filter tab-e dekhai)।
+  statusCounts?: Record<string, number>;
   recentBookings: Booking[];
 };
