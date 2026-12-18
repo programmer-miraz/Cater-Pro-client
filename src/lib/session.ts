@@ -1,14 +1,16 @@
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { forbidden, redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
 import { normalizeRole, type UserRole } from "@/lib/user-role";
 
-// Server component-এ ব্যবহারের জন্য: লগইন না থাকলে /login-এ, আর
-// ভুল রোল হলে নিজের ড্যাশবোর্ডে পাঠিয়ে দেয়।
+// Server component-er centralized guard:
+// - login na thakle (401) -> /login
+// - role na mille (403) -> forbidden() -> 403 Access Denied page
 export async function requireRole(allowedRole: UserRole) {
   const session = await auth.api.getSession({ headers: await headers() });
 
+  // Authentication age, tarpor authorization.
   if (!session) {
     redirect("/login");
   }
@@ -16,7 +18,7 @@ export async function requireRole(allowedRole: UserRole) {
   const actualRole = normalizeRole(session.user);
 
   if (actualRole !== allowedRole) {
-    redirect(`/dashboard/${actualRole}`);
+    forbidden();
   }
 
   return session;

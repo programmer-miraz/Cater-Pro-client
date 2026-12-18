@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     agentFeedback: true,
+    // forbidden() / unauthorized() support - role mismatch hole 403 page dekhabe.
+    authInterrupts: true,
   },
   cacheComponents: true,
   partialPrefetching: true,
