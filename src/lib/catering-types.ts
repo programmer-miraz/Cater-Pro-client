@@ -28,6 +28,25 @@ export type CateringPackage = {
   updatedAt?: string;
 };
 
+export type AdminBooking = Booking & {
+  customer: { name: string; email: string } | null;
+  manager: { name: string; email: string } | null;
+};
+
+export type AdminTransaction = Transaction & {
+  id: string;
+  customer: { name: string; email: string } | null;
+  manager: { name: string; email: string } | null;
+  packageName: string | null;
+  bookingRef: string | null;
+};
+
+export type CurrencyRevenue = {
+  currency: string;
+  total: number;
+  count: number;
+};
+
 export type AdminCategory = {
   id: string;
   name: string;
@@ -109,7 +128,9 @@ export type Transaction = {
   _id: string;
   bookingId: string;
   transactionId: string;
+  paymentIntentId?: string;
   amount: number;
+  currency: string;
   method: string;
   status: "pending" | "paid" | "failed" | "refunded";
   createdAt: string;
