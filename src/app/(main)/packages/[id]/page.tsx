@@ -1,10 +1,14 @@
 import Image from "next/image";
-import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { CalendarCheck, ChefHat, Info, Users, UtensilsCrossed } from "lucide-react";
+import { ChefHat, Info, Users, UtensilsCrossed } from "lucide-react";
 
+import { BookPackageButton } from "@/components/packages/book-package-button";
+
+import { auth } from "@/lib/auth";
 import { serverApiFetch } from "@/lib/api-server";
 import type { CateringPackage } from "@/lib/catering-types";
+import { normalizeRole } from "@/lib/user-role";
 
 export const instant = false;
 
@@ -14,6 +18,11 @@ export default async function PackageDetailsPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+
+  // Server-e verified session theke role - booking button-er jonno।
+  const session = await auth.api.getSession({ headers: await headers() });
+  // Guest hole link-i thakbe - dashboard guard take /login-e pathabe।
+  const canBook = !session?.user || normalizeRole(session.user) === "customer";
 
   let pkg: CateringPackage;
   try {
@@ -74,13 +83,7 @@ export default async function PackageDetailsPage({
             </p>
           )}
 
-          <Link
-            href={`/dashboard/customer/bookings/new?packageId=${pkg._id}`}
-            className="mt-2 inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-emerald-900 px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800"
-          >
-            <CalendarCheck className="size-4" aria-hidden="true" />
-            Book This Package
-          </Link>
+          <BookPackageButton packageId={pkg._id} canBook={canBook} />
         </div>
       </div>
 
