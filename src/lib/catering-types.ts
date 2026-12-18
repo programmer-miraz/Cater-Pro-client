@@ -20,6 +20,21 @@ export type CateringPackage = {
   businessName?: string;
   managerId?: string;
   visible?: boolean;
+  // Admin approval workflow (missing = purono package, approved dhora hoy)।
+  approvalStatus?: "pending" | "approved" | "rejected";
+  // Admin list-e manager-er info.
+  manager?: { name: string; email: string } | null;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export type AdminCategory = {
+  id: string;
+  name: string;
+  description: string | null;
+  image: string | null;
+  packageCount: number;
+  createdAt: string;
 };
 
 export type BookingStatus =
