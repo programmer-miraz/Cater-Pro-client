@@ -18,6 +18,8 @@ export type CateringPackage = {
   menuItems: MenuItem[];
   additionalInfo?: string;
   businessName?: string;
+  managerId?: string;
+  visible?: boolean;
 };
 
 export type BookingStatus =
@@ -45,6 +47,11 @@ export type Booking = {
   status: BookingStatus;
   paymentStatus: "unpaid" | "paid";
   createdAt: string;
+};
+
+// Manager-er list/details-e customer-er nam/email o ashe.
+export type BookingWithCustomer = Booking & {
+  customer: { name: string; email: string } | null;
 };
 
 export type CustomerStats = {
