@@ -18,9 +18,7 @@ export function getDashboardHref(user: unknown) {
 }
 
 // profile route: customer → /dashboard/customer/profile, manager → /dashboard/manager/profile,
-// admin → undefined (admin-এর জন্য আলাদা profile route এখনো নেই)।
+// admin → /dashboard/admin/profile (tinta role-er-i profile page ache)।
 export function getProfileHref(user: unknown) {
-  const role = normalizeRole(user);
-  if (role === "admin") return undefined;
-  return `/dashboard/${role}/profile`;
+  return `/dashboard/${normalizeRole(user)}/profile`;
 }

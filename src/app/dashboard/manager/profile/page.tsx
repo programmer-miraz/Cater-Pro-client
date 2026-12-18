@@ -1,10 +1,5 @@
-import { DashboardPlaceholder } from "@/components/dashboard/dashboard-placeholder";
+import { ProfilePage } from "@/components/profile/profile-page";
 
-export default function ManagerProfile() {
-  return (
-    <DashboardPlaceholder
-      title="Manager Profile"
-      description="Update your business information and personal profile."
-    />
-  );
+export default function ManagerProfileRoute() {
+  return <ProfilePage />;
 }

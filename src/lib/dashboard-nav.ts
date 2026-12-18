@@ -46,6 +46,7 @@ export const dashboardNav: Record<UserRole, DashboardNavItem[]> = {
     { label: "Manage Categories", href: "/dashboard/admin/categories", icon: Tags },
     { label: "Manage Bookings", href: "/dashboard/admin/bookings", icon: CalendarCheck },
     { label: "Manage Transactions", href: "/dashboard/admin/transactions", icon: Receipt },
+    { label: "Profile", href: "/dashboard/admin/profile", icon: User },
   ],
 };
 
