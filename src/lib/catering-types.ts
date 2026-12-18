@@ -54,6 +54,34 @@ export type BookingWithCustomer = Booking & {
   customer: { name: string; email: string } | null;
 };
 
+export type ManagerOverview = {
+  totalPackages: number;
+  totalBookings: number;
+  pending: number;
+  confirmed: number;
+  ongoing: number;
+  completed: number;
+  rejected: number;
+  cancelled: number;
+  recentBookings: BookingWithCustomer[];
+};
+
+// Payment module pore transaction collection-e ei shape-e data likhbe।
+export type Transaction = {
+  _id: string;
+  bookingId: string;
+  transactionId: string;
+  amount: number;
+  method: string;
+  status: "pending" | "paid" | "failed" | "refunded";
+  createdAt: string;
+};
+
+export type TransactionSummary = {
+  totalRevenue: number;
+  successfulTransactions: number;
+};
+
 export type CustomerStats = {
   totalBookings: number;
   pending: number;
