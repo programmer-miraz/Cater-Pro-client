@@ -32,12 +32,14 @@ export function BookingProgressTimeline({ status }: { status: BookingStatus }) {
   }
 
   const currentIndex = Math.max(0, steps.findIndex((step) => step.status === status));
+  // Completed hole sob step-i done - sesh step-eo tick dekhabe, "Current" noy।
+  const isFinished = status === "completed";
 
   return (
     <ol className="space-y-0">
       {steps.map((step, index) => {
-        const isDone = index < currentIndex;
-        const isCurrent = index === currentIndex;
+        const isDone = isFinished || index < currentIndex;
+        const isCurrent = !isFinished && index === currentIndex;
         const isLast = index === steps.length - 1;
 
         return (

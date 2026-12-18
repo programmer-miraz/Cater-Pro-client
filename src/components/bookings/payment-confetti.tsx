@@ -27,7 +27,8 @@ export function PaymentConfetti() {
           origin: { x: originX, y: 0.7 },
           colors,
           scalar: 0.9,
-          ticks: 220,
+          // 60 frames ≈ 1 second - kagoj 1 second dhore pore।
+          ticks: 60,
           gravity: 0.9,
           disableForReducedMotion: true,
         });

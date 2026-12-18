@@ -1,47 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CalendarDays, CheckCircle2, MapPin, Users, UtensilsCrossed } from "lucide-react";
+import { ArrowLeft, CalendarDays, MapPin, Users, UtensilsCrossed } from "lucide-react";
 
 import { BookingProgressTimeline } from "@/components/bookings/booking-progress-timeline";
 import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
 import { PayNowButton } from "@/components/bookings/pay-now-button";
-import { PaymentConfetti } from "@/components/bookings/payment-confetti";
 import { CancelBookingButton } from "@/components/bookings/cancel-booking-button";
 import { serverApiFetch } from "@/lib/api-server";
 import type { Booking } from "@/lib/catering-types";
 
 export const instant = false;
-
-type VerifiedTransaction = {
-  transactionId?: string;
-  amount?: number;
-  currency?: string;
-  status?: string;
-};
-
-type Verification =
-  | { kind: "none" }
-  | { kind: "success"; transaction: VerifiedTransaction | null }
-  | { kind: "error"; message: string };
-
-// Stripe theke ferot asar por session-id diye server-side verify kori।
-// paymentStatus shudhu ei verified response theke ashe - URL dekhe na।
-async function verifyPaymentIfReturned(sessionId: string | undefined): Promise<Verification> {
-  if (!sessionId) return { kind: "none" };
-
-  try {
-    const response = await serverApiFetch<{ transaction: VerifiedTransaction | null }>(
-      "/payments/verify",
-      { method: "POST", body: { sessionId } }
-    );
-    return { kind: "success", transaction: response.data?.transaction ?? null };
-  } catch (caught) {
-    return {
-      kind: "error",
-      message: caught instanceof Error ? caught.message : "Could not verify the payment.",
-    };
-  }
-}
 
 export default async function BookingDetailsPage({
   params,
@@ -53,17 +21,11 @@ export default async function BookingDetailsPage({
   const { id } = await params;
   const resolved = await searchParams;
 
+  // Stripe theke cancel korle ei flag ashe. Success alada success page-e jay।
   const paymentFlag = typeof resolved.payment === "string" ? resolved.payment : undefined;
-  const sessionId = typeof resolved.session_id === "string" ? resolved.session_id : undefined;
-
-  const verification =
-    paymentFlag === "success"
-      ? await verifyPaymentIfReturned(sessionId)
-      : ({ kind: "none" } as const);
 
   let booking: Booking;
   try {
-    // Verify-er por fetch kori, jate updated paymentStatus-i ashe।
     booking = (await serverApiFetch<Booking>(`/bookings/my/${id}`)).data;
   } catch {
     // Onno customer-er booking hole-o API 404 dey - tai notFound dekhai.
@@ -87,47 +49,6 @@ export default async function BookingDetailsPage({
           <p className="mt-0.5 text-xs">
             Your booking is still unpaid. You can try again from this page if it is still eligible.
           </p>
-        </div>
-      )}
-
-      {verification.kind === "success" && (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4" role="status">
-          {/* Confetti shudhu verified success-e, ekbar mount hoye ekbar-i fire kore। */}
-          <PaymentConfetti />
-          <p className="flex items-center gap-2 text-sm font-semibold text-emerald-900">
-            <CheckCircle2 className="size-4" aria-hidden="true" />
-            Payment successful
-          </p>
-          {verification.transaction && (
-            <dl className="mt-2 grid gap-1 text-xs text-emerald-800 sm:grid-cols-2">
-              <div>
-                Transaction:{" "}
-                <span className="font-mono">
-                  {verification.transaction.transactionId?.slice(0, 20)}...
-                </span>
-              </div>
-              <div>
-                Amount:{" "}
-                <span className="font-semibold">
-                  ৳{(verification.transaction.amount ?? 0).toLocaleString()}
-                </span>
-              </div>
-              <div>Status: {verification.transaction.status}</div>
-            </dl>
-          )}
-          <Link
-            href={`/dashboard/customer/bookings/${id}`}
-            className="mt-3 inline-flex rounded-full bg-emerald-900 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
-          >
-            View Booking
-          </Link>
-        </div>
-      )}
-
-      {verification.kind === "error" && (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">
-          <p className="font-semibold">Payment verification failed.</p>
-          <p className="mt-0.5 text-xs">{verification.message}</p>
         </div>
       )}
 
