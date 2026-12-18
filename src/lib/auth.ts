@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { jwt } from "better-auth/plugins"
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { MongoClient } from "mongodb";
 
@@ -26,5 +27,10 @@ export const auth = betterAuth({
       clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
     },
   },
+  plugins: [
+        jwt(), 
+    ],
+  // Note: session cookieCache bondho rakha hoyeche - role change (admin theke)
+  // sathe sathe apply howar jonno. JWT plugin alada, seta ekhono ache.
   database: mongodbAdapter(db, { client }),
 });
