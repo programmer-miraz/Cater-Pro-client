@@ -10,7 +10,6 @@ import type { BookingStatus } from "@/lib/catering-types";
 type Action = {
   label: string;
   status: BookingStatus;
-  confirmText: string;
   style: "primary" | "danger";
 };
 
@@ -18,28 +17,18 @@ type Action = {
 function getActions(status: BookingStatus): Action[] {
   if (status === "pending") {
     return [
-      {
-        label: "Accept Request",
-        status: "confirmed",
-        confirmText: "Accept this booking request? The customer will see it as Confirmed.",
-        style: "primary",
-      },
-      {
-        label: "Reject",
-        status: "rejected",
-        confirmText: "Reject this booking request?",
-        style: "danger",
-      },
+      { label: "Accept Request", status: "confirmed", style: "primary" },
+      { label: "Reject", status: "rejected", style: "danger" },
     ];
   }
   if (status === "confirmed") {
-    return [{ label: "Start Preparation", status: "preparation", confirmText: "Mark this event as Preparation?", style: "primary" }];
+    return [{ label: "Start Preparation", status: "preparation", style: "primary" }];
   }
   if (status === "preparation") {
-    return [{ label: "Mark In Progress", status: "in_progress", confirmText: "Mark this event as In Progress?", style: "primary" }];
+    return [{ label: "Mark In Progress", status: "in_progress", style: "primary" }];
   }
   if (status === "in_progress") {
-    return [{ label: "Mark Completed", status: "completed", confirmText: "Mark this event as Completed? The customer will then be able to pay.", style: "primary" }];
+    return [{ label: "Mark Completed", status: "completed", style: "primary" }];
   }
   return [];
 }
@@ -57,20 +46,23 @@ export function BookingDecisionButtons({
   const actions = getActions(status);
 
   async function handleAction(action: Action) {
-    const confirmed = window.confirm(action.confirmText);
-    if (!confirmed) return;
-
+    // Confirm alert chara - click korlei action hobe।
     setBusyStatus(action.status);
+
+    // Click korar sathe sathe toast - response asar por success/error-e update hoy।
+    const toastId = toast.loading("Updating booking...");
 
     try {
       await apiFetch(`/manager/bookings/${bookingId}/status`, {
         method: "PATCH",
         body: { status: action.status },
       });
-      toast.success(`Booking updated: ${action.status.replace("_", " ")}`);
+      toast.success(`Booking updated: ${action.status.replace("_", " ")}`, { id: toastId });
       router.refresh();
     } catch (caught) {
-      toast.error(caught instanceof Error ? caught.message : "Could not update the booking.");
+      toast.error(caught instanceof Error ? caught.message : "Could not update the booking.", {
+        id: toastId,
+      });
     } finally {
       setBusyStatus(null);
     }
