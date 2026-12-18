@@ -41,6 +41,7 @@ export default async function AdminTransactionsPage({
 
   let transactions: AdminTransaction[] = [];
   let revenue: CurrencyRevenue[] = [];
+  let counts: Record<string, number> = {};
   let meta = { total: 0, page: 1, totalPages: 1 };
   let errorMessage = "";
 
@@ -50,7 +51,11 @@ export default async function AdminTransactionsPage({
     );
     transactions = response.data;
     meta = response.meta ?? meta;
-    revenue = (response.meta as { revenue?: CurrencyRevenue[] } | undefined)?.revenue ?? [];
+    const extraMeta = response.meta as
+      | { revenue?: CurrencyRevenue[]; counts?: Record<string, number> }
+      | undefined;
+    revenue = extraMeta?.revenue ?? [];
+    counts = extraMeta?.counts ?? {};
   } catch (caught) {
     errorMessage = caught instanceof Error ? caught.message : "Could not load transactions.";
   }
@@ -122,13 +127,20 @@ export default async function AdminTransactionsPage({
           <Link
             key={item.value}
             href={filterHref(item.value)}
-            className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
               status === item.value
                 ? "bg-emerald-900 text-white"
                 : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
             }`}
           >
             {item.label}
+            <span
+              className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+                status === item.value ? "bg-white/20 text-white" : "bg-stone-100 text-stone-500"
+              }`}
+            >
+              {counts[item.value || "all"] ?? 0}
+            </span>
           </Link>
         ))}
         <span className="ml-auto self-center text-xs text-stone-400">{meta.total} transactions</span>

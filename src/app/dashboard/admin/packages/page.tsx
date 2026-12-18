@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { AlertCircle, Package, UtensilsCrossed } from "lucide-react";
+import { AlertCircle, Package, Users, UtensilsCrossed } from "lucide-react";
 
 import { ApprovalBadge } from "@/components/admin/approval-badge";
 import { serverApiFetch } from "@/lib/api-server";
@@ -8,12 +8,14 @@ import type { CateringPackage } from "@/lib/catering-types";
 
 export const instant = false;
 
+type ApprovalCounts = { all: number; pending: number; approved: number; rejected: number };
+
 const approvalTabs = [
-  { value: "", label: "All" },
-  { value: "pending", label: "Pending" },
-  { value: "approved", label: "Approved" },
-  { value: "rejected", label: "Rejected" },
-];
+  { value: "", label: "All", countKey: "all" },
+  { value: "pending", label: "Pending", countKey: "pending" },
+  { value: "approved", label: "Approved", countKey: "approved" },
+  { value: "rejected", label: "Rejected", countKey: "rejected" },
+] as const;
 
 function first(value: string | string[] | undefined) {
   return typeof value === "string" ? value : undefined;
@@ -38,6 +40,7 @@ export default async function AdminPackagesPage({
 
   let packages: CateringPackage[] = [];
   let meta = { total: 0, page: 1, totalPages: 1 };
+  let counts: ApprovalCounts = { all: 0, pending: 0, approved: 0, rejected: 0 };
   let categories: string[] = [];
   let errorMessage = "";
 
@@ -48,6 +51,7 @@ export default async function AdminPackagesPage({
     ]);
     packages = listResponse.data;
     meta = listResponse.meta ?? meta;
+    counts = (listResponse.meta as { counts?: ApprovalCounts } | undefined)?.counts ?? counts;
     categories = categoriesResponse.data;
   } catch (caught) {
     errorMessage = caught instanceof Error ? caught.message : "Could not load packages.";
@@ -120,7 +124,7 @@ export default async function AdminPackagesPage({
         </div>
       </form>
 
-      {/* Approval filter tabs */}
+      {/* Approval filter tabs with counts */}
       <div className="flex flex-wrap gap-1.5">
         {approvalTabs.map((tab) => {
           const query = new URLSearchParams();
@@ -132,13 +136,20 @@ export default async function AdminPackagesPage({
             <Link
               key={tab.value}
               href={`?${query.toString()}`}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                 approval === tab.value
                   ? "bg-emerald-900 text-white"
                   : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
               }`}
             >
               {tab.label}
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+                  approval === tab.value ? "bg-white/20 text-white" : "bg-stone-100 text-stone-500"
+                }`}
+              >
+                {counts[tab.countKey]}
+              </span>
             </Link>
           );
         })}
@@ -157,56 +168,70 @@ export default async function AdminPackagesPage({
           <p className="text-xs text-stone-400">Try different filters or clear the search.</p>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        // Ek-ek kore nicher dike - horizontal rows।
+        <ul className="space-y-3">
           {packages.map((pkg) => (
-            <article
-              key={pkg._id}
-              className="flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition hover:shadow-md"
-            >
-              <div className="relative aspect-[16/9] w-full bg-stone-100">
-                {pkg.image ? (
-                  <Image src={pkg.image} alt={pkg.name} fill sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
-                ) : (
-                  <div className="flex h-full items-center justify-center text-stone-300">
-                    <UtensilsCrossed className="size-8" aria-hidden="true" />
-                  </div>
-                )}
-                <div className="absolute top-2.5 left-2.5 flex gap-1.5">
-                  <ApprovalBadge status={pkg.approvalStatus} />
-                  {pkg.visible === false && (
-                    <span className="rounded-full bg-stone-800/80 px-2.5 py-1 text-[10px] font-semibold text-white">
-                      Hidden
-                    </span>
+            <li key={pkg._id}>
+              <article className="flex flex-col gap-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm transition hover:shadow-md sm:flex-row sm:items-center">
+                {/* Bampashe image */}
+                <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden rounded-xl bg-stone-100 sm:aspect-[4/3] sm:w-40">
+                  {pkg.image ? (
+                    <Image
+                      src={pkg.image}
+                      alt={pkg.name}
+                      fill
+                      sizes="(min-width: 640px) 160px, 100vw"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-stone-300">
+                      <UtensilsCrossed className="size-8" aria-hidden="true" />
+                    </div>
                   )}
                 </div>
-              </div>
 
-              <div className="flex flex-1 flex-col gap-1.5 p-4">
-                <p className="text-[11px] font-medium text-stone-400">{pkg.category}</p>
-                <h3 className="line-clamp-1 text-sm font-semibold text-stone-900">{pkg.name}</h3>
-                <p className="text-xs text-stone-500">
-                  by {pkg.manager?.name ?? "Unknown manager"}
-                  {pkg.manager?.email ? ` · ${pkg.manager.email}` : ""}
-                </p>
-                <div className="mt-auto flex items-center justify-between pt-2">
-                  <p className="text-sm font-semibold text-emerald-900">
-                    ৳{pkg.pricePerPerson.toLocaleString()}
-                    <span className="text-[10px] font-normal text-stone-400"> /person</span>
+                {/* Majhe info */}
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <p className="text-[11px] font-medium text-stone-400">{pkg.category}</p>
+                    <ApprovalBadge status={pkg.approvalStatus} />
+                    {pkg.visible === false && (
+                      <span className="rounded-full bg-stone-800 px-2.5 py-1 text-[10px] font-semibold text-white uppercase">
+                        Hidden
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="line-clamp-1 text-sm font-semibold text-stone-900">{pkg.name}</h3>
+                  <p className="truncate text-xs text-stone-500">
+                    by {pkg.manager?.name ?? "Unknown manager"}
+                    {pkg.manager?.email ? ` · ${pkg.manager.email}` : ""}
                   </p>
-                  <p className="text-[10px] text-stone-400">
-                    {pkg.createdAt ? new Date(pkg.createdAt).toLocaleDateString() : ""}
-                  </p>
+                  <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
+                    <span className="font-semibold text-emerald-900">
+                      ৳{pkg.pricePerPerson.toLocaleString()}
+                      <span className="text-[10px] font-normal text-stone-400"> /person</span>
+                    </span>
+                    <span className="flex items-center gap-1 text-[11px] text-stone-400">
+                      <Users className="size-3" aria-hidden="true" />
+                      Min {pkg.minGuests} guests
+                    </span>
+                    <span className="text-[11px] text-stone-400">
+                      {pkg.createdAt ? new Date(pkg.createdAt).toLocaleDateString() : ""}
+                    </span>
+                  </div>
                 </div>
+
+                {/* Danpashe manage link */}
                 <Link
                   href={`/dashboard/admin/packages/${pkg._id}`}
-                  className="mt-1 rounded-lg border border-stone-200 py-1.5 text-center text-xs font-semibold text-stone-700 transition hover:bg-stone-50"
+                  className="shrink-0 rounded-lg border border-stone-200 px-4 py-2 text-center text-xs font-semibold text-stone-700 transition hover:bg-stone-50"
                 >
-                  Inspect & Manage
+                  Inspect &amp; Manage
                 </Link>
-              </div>
-            </article>
+              </article>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
 
       {!errorMessage && meta.totalPages > 1 && (

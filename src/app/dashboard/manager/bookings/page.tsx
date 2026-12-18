@@ -35,6 +35,7 @@ export default async function ManagerBookingsPage({
 
   let bookings: BookingWithCustomer[] = [];
   let meta = { total: 0, page: 1, totalPages: 1 };
+  let counts: Record<string, number> = {};
   let errorMessage = "";
 
   try {
@@ -43,6 +44,7 @@ export default async function ManagerBookingsPage({
     );
     bookings = response.data;
     meta = response.meta ?? meta;
+    counts = (response.meta as { counts?: Record<string, number> } | undefined)?.counts ?? {};
   } catch (caught) {
     errorMessage = caught instanceof Error ? caught.message : "Could not load booking requests.";
   }
@@ -59,13 +61,20 @@ export default async function ManagerBookingsPage({
           <Link
             key={item.value}
             href={item.value ? `?status=${item.value}` : "?"}
-            className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
               status === item.value
                 ? "bg-emerald-900 text-white"
                 : "border border-stone-200 bg-white text-stone-600 hover:bg-stone-50"
             }`}
           >
             {item.label}
+            <span
+              className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+                status === item.value ? "bg-white/20 text-white" : "bg-stone-100 text-stone-500"
+              }`}
+            >
+              {counts[item.value || "all"] ?? 0}
+            </span>
           </Link>
         ))}
       </div>
