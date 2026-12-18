@@ -16,6 +16,16 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "images.unsplash.com",
       },
+      {
+        // ImageBB upload-er por ei host theke image ashe.
+        protocol: "https",
+        hostname: "i.ibb.co",
+      },
+      {
+        // External image source - HTTPS only.
+        protocol: "https",
+        hostname: "www.nuhivutu.co",
+      },
     ],
   },
   turbopack: {

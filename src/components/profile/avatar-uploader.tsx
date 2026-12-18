@@ -4,8 +4,7 @@ import { useRef, useState } from "react";
 import { Camera, Loader2 } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
+import { uploadToImageBB, validateImageFile } from "@/lib/imgbb";
 
 function getInitials(name: string | null | undefined) {
   const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
@@ -16,37 +15,19 @@ function getInitials(name: string | null | undefined) {
     .join("");
 }
 
-// ImageBB-e image upload kore public URL ferot dey.
-async function uploadToImageBB(file: File): Promise<string> {
-  const apiKey = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
-  if (!apiKey) throw new Error("ImageBB API key is not configured.");
-
-  const formData = new FormData();
-  formData.append("image", file);
-
-  const response = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, {
-    method: "POST",
-    body: formData,
-  });
-
-  const body = await response.json().catch(() => null);
-
-  if (!response.ok || !body?.success) {
-    throw new Error(body?.error?.message ?? "Image upload failed. Please try again.");
-  }
-
-  return body.data.display_url ?? body.data.url;
-}
-
 // Avatar-e click korle file picker khule, image upload hoye profile-e set hobe.
 export function AvatarUploader({
   imageUrl,
   name,
   onUploaded,
+  label = "Change profile image",
+  hint = "Click the photo to change it",
 }: {
   imageUrl: string;
   name: string;
   onUploaded: (url: string) => Promise<void> | void;
+  label?: string;
+  hint?: string;
 }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -58,12 +39,9 @@ export function AvatarUploader({
     event.target.value = "";
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      setError("Please choose an image file.");
-      return;
-    }
-    if (file.size > MAX_FILE_SIZE) {
-      setError("Image must be 5 MB or smaller.");
+    const fileError = validateImageFile(file);
+    if (fileError) {
+      setError(fileError);
       return;
     }
 
@@ -86,7 +64,7 @@ export function AvatarUploader({
         type="button"
         onClick={() => fileInputRef.current?.click()}
         disabled={isUploading}
-        aria-label="Change profile image"
+        aria-label={label}
         className="group relative cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:cursor-not-allowed"
       >
         <Avatar className="size-20 ring-2 ring-white">
@@ -115,7 +93,7 @@ export function AvatarUploader({
       />
 
       <p className="text-[11px] text-stone-400">
-        {isUploading ? "Uploading..." : "Click the photo to change it"}
+        {isUploading ? "Uploading..." : hint}
       </p>
       {error && (
         <p className="text-xs text-red-600" role="alert">
