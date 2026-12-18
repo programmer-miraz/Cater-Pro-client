@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { AvatarUploader } from "@/components/profile/avatar-uploader";
 import { authClient, useSession } from "@/lib/auth-client";
 import { normalizeRole } from "@/lib/user-role";
 
@@ -14,22 +14,13 @@ type ProfileUser = {
   image?: string | null;
 };
 
-function getInitials(name: string | null | undefined) {
-  const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "U";
-  return parts
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
-}
-
 // Session load howar por form mount hoy - tai initial value theke-i set kora jay,
 // kono useEffect lagbe na.
 function ProfileForm({ user }: { user: ProfileUser }) {
   const { refetch } = useSession();
   const [name, setName] = useState(user.name ?? "");
   const [imageUrl, setImageUrl] = useState(user.image ?? "");
-  const [errors, setErrors] = useState<{ name?: string; imageUrl?: string }>({});
+  const [errors, setErrors] = useState<{ name?: string }>({});
   const [success, setSuccess] = useState("");
   const [formError, setFormError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
@@ -37,12 +28,27 @@ function ProfileForm({ user }: { user: ProfileUser }) {
   const role = normalizeRole(user);
 
   function validate() {
-    const next: { name?: string; imageUrl?: string } = {};
+    const next: { name?: string } = {};
     if (!name.trim()) next.name = "Name is required.";
-    if (imageUrl.trim() && !/^https?:\/\//i.test(imageUrl.trim())) {
-      next.imageUrl = "Enter a valid URL starting with http:// or https://";
-    }
     return next;
+  }
+
+  // Avatar-e click kore ImageBB te upload hoya URL ekhane ashe - sathe sathe save.
+  async function handleImageUploaded(url: string) {
+    try {
+      const result = await authClient.updateUser({ image: url });
+
+      if (result.error) {
+        toast.error(result.error.message ?? "Could not update your profile image.");
+        return;
+      }
+
+      setImageUrl(url);
+      await refetch();
+      toast.success("Profile image updated");
+    } catch {
+      toast.error("Could not update your profile image.");
+    }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -58,11 +64,8 @@ function ProfileForm({ user }: { user: ProfileUser }) {
     setIsSaving(true);
 
     try {
-      // Shudhu name ar image update hoy - email/role protected.
-      const result = await authClient.updateUser({
-        name: name.trim(),
-        image: imageUrl.trim() || undefined,
-      });
+      // Shudhu name update hoy - image alada uploader diye save hoy, email/role protected.
+      const result = await authClient.updateUser({ name: name.trim() });
 
       if (result.error) {
         const message = result.error.message ?? "Could not update your profile.";
@@ -91,12 +94,7 @@ function ProfileForm({ user }: { user: ProfileUser }) {
       </div>
 
       <div className="flex items-center gap-4 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-        <Avatar size="lg">
-          <AvatarImage src={imageUrl || undefined} alt={name || "User"} />
-          <AvatarFallback className="bg-emerald-100 text-sm font-semibold text-emerald-900">
-            {getInitials(name)}
-          </AvatarFallback>
-        </Avatar>
+        <AvatarUploader imageUrl={imageUrl} name={name} onUploaded={handleImageUploaded} />
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-stone-900">{name || "User"}</p>
           <p className="truncate text-xs text-stone-500">{user.email}</p>
@@ -129,21 +127,6 @@ function ProfileForm({ user }: { user: ProfileUser }) {
             className="h-10 cursor-not-allowed rounded-lg border border-stone-200 bg-stone-50 px-3 text-sm font-normal text-stone-400"
           />
           <span className="text-[11px] font-normal text-stone-400">Email cannot be changed here.</span>
-        </label>
-
-        <label className="flex flex-col gap-1.5 text-sm font-medium text-stone-700">
-          Profile image URL
-          <input
-            type="url"
-            value={imageUrl}
-            onChange={(e) => setImageUrl(e.target.value)}
-            placeholder="https://example.com/photo.jpg"
-            aria-invalid={Boolean(errors.imageUrl)}
-            className="h-10 rounded-lg border border-stone-300 bg-white px-3 text-sm font-normal outline-none focus:border-emerald-700"
-          />
-          {errors.imageUrl && (
-            <span className="text-xs font-normal text-red-600">{errors.imageUrl}</span>
-          )}
         </label>
 
         <label className="flex flex-col gap-1.5 text-sm font-medium text-stone-700">
