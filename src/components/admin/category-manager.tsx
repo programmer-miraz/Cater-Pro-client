@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { Check, Pencil, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { apiFetch } from "@/lib/api";
 import type { AdminCategory } from "@/lib/catering-types";
 
@@ -27,6 +28,7 @@ export function CategoryManager({ categories }: { categories: AdminCategory[] })
   const [editDescription, setEditDescription] = useState("");
 
   const [isBusy, setIsBusy] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<AdminCategory | null>(null);
 
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -95,13 +97,6 @@ export function CategoryManager({ categories }: { categories: AdminCategory[] })
   }
 
   async function handleDelete(category: AdminCategory) {
-    const confirmed = window.confirm(
-      category.packageCount > 0
-        ? `"${category.name}" is used by ${category.packageCount} package(s). The server will refuse the delete - you must reassign them first. Continue?`
-        : `Delete category "${category.name}"? This cannot be undone.`
-    );
-    if (!confirmed) return;
-
     setIsBusy(true);
     const toastId = toast.loading("Deleting category...");
 
@@ -238,7 +233,7 @@ export function CategoryManager({ categories }: { categories: AdminCategory[] })
                     <button
                       type="button"
                       disabled={isBusy}
-                      onClick={() => handleDelete(category)}
+                      onClick={() => setPendingDelete(category)}
                       aria-label={`Delete ${category.name}`}
                       className="cursor-pointer rounded-lg border border-red-200 bg-red-50 p-2 text-red-600 transition hover:bg-red-100 disabled:opacity-60"
                     >
@@ -251,6 +246,26 @@ export function CategoryManager({ categories }: { categories: AdminCategory[] })
           ))}
         </ul>
       )}
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingDelete(null);
+        }}
+        title="Delete category?"
+        description={
+          pendingDelete
+            ? pendingDelete.packageCount > 0
+              ? `"${pendingDelete.name}" is used by ${pendingDelete.packageCount} package(s). The server will refuse the delete - reassign them first.`
+              : `Delete "${pendingDelete.name}"? This cannot be undone.`
+            : ""
+        }
+        confirmLabel="Delete category"
+        destructive
+        onConfirm={async () => {
+          if (pendingDelete) await handleDelete(pendingDelete);
+        }}
+      />
     </div>
   );
 }

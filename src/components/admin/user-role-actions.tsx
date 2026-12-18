@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { apiFetch } from "@/lib/api";
 
 type RoleAction = { role: "customer" | "manager" | "admin"; label: string };
@@ -32,19 +33,12 @@ export function UserRoleActions({
   currentRole: string;
 }) {
   const router = useRouter();
-  const [busyRole, setBusyRole] = useState<string | null>(null);
+  const [pendingAction, setPendingAction] = useState<RoleAction | null>(null);
 
   const actions = getRoleActions(currentRole);
   if (actions.length === 0) return null;
 
-  async function changeRole(action: RoleAction) {
-    // Sensitive action - confirm nai।
-    const confirmed = window.confirm(
-      `${action.label}: ${userName}? Their access will change immediately.`
-    );
-    if (!confirmed) return;
-
-    setBusyRole(action.role);
+  async function applyRole(action: RoleAction) {
     const toastId = toast.loading("Updating role...");
 
     try {
@@ -59,30 +53,47 @@ export function UserRoleActions({
       toast.error(caught instanceof Error ? caught.message : "Could not update role.", {
         id: toastId,
       });
-    } finally {
-      setBusyRole(null);
     }
   }
 
   return (
-    <div className="flex flex-wrap gap-2">
-      {actions.map((action) => (
-        <button
-          key={action.role}
-          type="button"
-          disabled={busyRole !== null}
-          onClick={() => changeRole(action)}
-          className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
-            action.role === "customer"
-              ? "border border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
-              : action.role === "admin"
-                ? "border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
-                : "border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
-          }`}
-        >
-          {busyRole === action.role ? "Updating..." : action.label}
-        </button>
-      ))}
-    </div>
+    <>
+      <div className="flex flex-wrap gap-2">
+        {actions.map((action) => (
+          <button
+            key={action.role}
+            type="button"
+            onClick={() => setPendingAction(action)}
+            className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              action.role === "customer"
+                ? "border border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                : action.role === "admin"
+                  ? "border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
+                  : "border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+            }`}
+          >
+            {action.label}
+          </button>
+        ))}
+      </div>
+
+      <ConfirmDialog
+        open={pendingAction !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingAction(null);
+        }}
+        title={pendingAction ? `${pendingAction.label}?` : ""}
+        description={
+          pendingAction
+            ? `${userName}'s role will change to "${pendingAction.role}". Their access changes immediately.`
+            : ""
+        }
+        confirmLabel="Yes, change role"
+        destructive={pendingAction?.role === "customer"}
+        onConfirm={async () => {
+          if (pendingAction) await applyRole(pendingAction);
+        }}
+      />
+    </>
   );
 }
