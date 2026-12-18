@@ -5,6 +5,7 @@ import { ArrowLeft, CalendarDays, CheckCircle2, MapPin, Users, UtensilsCrossed }
 import { BookingProgressTimeline } from "@/components/bookings/booking-progress-timeline";
 import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
 import { PayNowButton } from "@/components/bookings/pay-now-button";
+import { PaymentConfetti } from "@/components/bookings/payment-confetti";
 import { CancelBookingButton } from "@/components/bookings/cancel-booking-button";
 import { serverApiFetch } from "@/lib/api-server";
 import type { Booking } from "@/lib/catering-types";
@@ -91,6 +92,8 @@ export default async function BookingDetailsPage({
 
       {verification.kind === "success" && (
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4" role="status">
+          {/* Confetti shudhu verified success-e, ekbar mount hoye ekbar-i fire kore। */}
+          <PaymentConfetti />
           <p className="flex items-center gap-2 text-sm font-semibold text-emerald-900">
             <CheckCircle2 className="size-4" aria-hidden="true" />
             Payment successful

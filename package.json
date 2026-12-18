@@ -13,6 +13,7 @@
     "@better-auth/mongo-adapter": "^1.7.30",
     "@stripe/stripe-js": "^10.5.1",
     "better-auth": "^1.7.30",
+    "canvas-confetti": "^1.9.4",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "lucide-react": "^1.94.0",
@@ -28,6 +29,7 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
