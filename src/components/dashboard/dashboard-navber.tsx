@@ -11,10 +11,10 @@ const DashboardNavbar = () => {
 
       <span className="h-5 w-px bg-stone-200" aria-hidden="true" />
 
-      {/* Highlighted "Dashboard" badge */}
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-900 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.18em] text-white uppercase shadow-sm">
+      {/* Highlighted "Dashboard" badge - chhoto screen-e shudhu icon */}
+      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-900 px-2.5 py-1.5 text-[11px] font-semibold tracking-[0.18em] text-white uppercase shadow-sm sm:px-3.5">
         <LayoutDashboard className="size-3.5 text-[#E7C37A]" aria-hidden="true" />
-        Dashboard
+        <span className="hidden sm:inline">Dashboard</span>
       </span>
 
       <NavbarUser />

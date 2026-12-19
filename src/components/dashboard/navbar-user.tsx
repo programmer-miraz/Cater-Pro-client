@@ -22,7 +22,7 @@ export function NavbarUser() {
 
   return (
     <div
-      className="ml-auto flex items-center gap-2.5 rounded-full border border-stone-200 bg-white py-1 pr-3 pl-1 shadow-sm"
+      className="ml-auto flex min-w-0 items-center gap-2 rounded-full border border-stone-200 bg-white py-1 pr-2 pl-1 shadow-sm sm:gap-2.5 sm:pr-3"
       title={user?.email ?? undefined}
     >
       <Avatar size="sm" className="shrink-0 ring-2 ring-white">
@@ -31,11 +31,12 @@ export function NavbarUser() {
           {getInitials(user?.name)}
         </AvatarFallback>
       </Avatar>
-      <div className="hidden min-w-0 sm:block">
-        <p className="max-w-36 truncate text-[13px] leading-tight font-semibold text-stone-900">
+      {/* Name + role mobile/tablet-eo dekhabe (chhoto size) */}
+      <div className="min-w-0">
+        <p className="max-w-24 truncate text-xs leading-tight font-semibold text-stone-900 sm:max-w-36 sm:text-[13px]">
           {user?.name ?? "User"}
         </p>
-        <p className="text-[10px] leading-tight font-semibold tracking-[0.14em] text-emerald-700 uppercase">
+        <p className="text-[9px] leading-tight font-semibold tracking-[0.14em] text-emerald-700 uppercase sm:text-[10px]">
           {role}
         </p>
       </div>

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
+import { StatusBars } from "@/components/dashboard/status-bars";
 import { serverApiFetch } from "@/lib/api-server";
 import type { ManagerOverview } from "@/lib/catering-types";
 
@@ -67,6 +68,23 @@ export default async function ManagerOverviewPage() {
           </Link>
         ))}
       </div>
+
+      {/* Chart - asol booking status distribution */}
+      <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+        <h3 className="text-sm font-semibold text-stone-900">Booking Status Distribution</h3>
+        <div className="mt-4">
+          <StatusBars
+            data={[
+              { key: "pending", label: "Pending", value: overview.pending },
+              { key: "confirmed", label: "Confirmed", value: overview.confirmed },
+              { key: "in_progress", label: "Ongoing", value: overview.ongoing },
+              { key: "completed", label: "Completed", value: overview.completed },
+              { key: "rejected", label: "Rejected", value: overview.rejected },
+              { key: "cancelled", label: "Cancelled", value: overview.cancelled },
+            ]}
+          />
+        </div>
+      </section>
 
       <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
         <div className="flex items-center justify-between gap-3">
