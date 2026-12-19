@@ -35,11 +35,14 @@ export function PackageForm({
   pkg,
   categories,
   onSaved,
+  apiBase = "/manager/packages",
 }: {
   pkg?: CateringPackage;
   categories: string[];
-  // Edit save hole caller (jemon sheet) ei callback pai।
+  // Edit save hole caller (jemon dialog) ei callback pai।
   onSaved?: () => void;
+  // Manager ar admin duijoner package API same shape - path tao same pattern।
+  apiBase?: string;
 }) {
   const router = useRouter();
   const isEdit = Boolean(pkg);
@@ -137,17 +140,22 @@ export function PackageForm({
 
     try {
       if (isEdit && pkg) {
-        await apiFetch(`/manager/packages/${pkg._id}`, { method: "PATCH", body: payload });
+        await apiFetch(`${apiBase}/${pkg._id}`, { method: "PATCH", body: payload });
         toast.success("Package updated successfully");
         onSaved?.();
         router.refresh();
       } else {
-        const response = await apiFetch<CateringPackage>("/manager/packages", {
+        await apiFetch<CateringPackage>(apiBase, {
           method: "POST",
           body: payload,
         });
         toast.success("Package created successfully");
-        router.push(`/dashboard/manager/packages/${response.data._id}`);
+        // Details/manage page ar nei - tai list page-e ferot jai।
+        router.push(
+          apiBase.startsWith("/admin")
+            ? "/dashboard/admin/packages"
+            : "/dashboard/manager/packages"
+        );
         router.refresh();
       }
     } catch (caught) {

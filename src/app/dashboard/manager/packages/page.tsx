@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AlertCircle, PackagePlus, Users, UtensilsCrossed } from "lucide-react";
 
+import { ApprovalBadge } from "@/components/common/approval-badge";
 import { DeletePackageButton } from "@/components/manager/delete-package-button";
 import { EditPackageDialog } from "@/components/manager/edit-package-dialog";
 import { serverApiFetch } from "@/lib/api-server";
@@ -79,13 +80,11 @@ export default async function ManagerPackagesPage() {
                       <UtensilsCrossed className="size-8" aria-hidden="true" />
                     </div>
                   )}
-                  <span
-                    className={`absolute top-2 left-2 rounded-full px-2.5 py-1 text-[10px] font-semibold shadow-sm ${
-                      pkg.visible === false ? "bg-red-50 text-red-700" : "bg-white/95 text-emerald-800"
-                    }`}
-                  >
-                    {pkg.visible === false ? "Archived" : "Public"}
-                  </span>
+                  {pkg.visible === false && (
+                    <span className="absolute top-2 left-2 rounded-full bg-red-50 px-2.5 py-1 text-[10px] font-semibold text-red-700 shadow-sm">
+                      Hidden
+                    </span>
+                  )}
                 </div>
 
                 {/* Majhe info */}
@@ -106,10 +105,20 @@ export default async function ManagerPackagesPage() {
                   </div>
                 </div>
 
-                {/* Danpashe Edit (dialog) + Delete */}
-                <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-                  <EditPackageDialog pkg={pkg} categories={categories} />
-                  <DeletePackageButton packageId={pkg._id} />
+                {/* Danpashe: approval status upore, niche Edit + Delete */}
+                <div className="flex shrink-0 flex-col items-end gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <ApprovalBadge status={pkg.approvalStatus} />
+                    {pkg.visible === false && (
+                      <span className="inline-flex rounded-full bg-stone-100 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-stone-600 uppercase ring-1 ring-stone-200">
+                        Hidden
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <EditPackageDialog pkg={pkg} categories={categories} />
+                    <DeletePackageButton packageId={pkg._id} />
+                  </div>
                 </div>
               </article>
             </li>
