@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ChefHat, Mail } from "lucide-react";
 
 import { Reveal } from "@/components/home/reveal";
+import { NewsletterForm } from "@/components/layout/newsletter-form";
 import { SocialLinks } from "@/components/layout/social-links";
 
 const quickLinks = [
@@ -100,7 +101,16 @@ export async function Footer() {
                 <p className="mt-5 text-sm leading-relaxed text-emerald-100/60">
                   Follow CaterPro for event inspiration and updates.
                 </p>
-                <div className="mt-4">
+                {/* Contact button, tar danpashe social icons - choto screen-e wrap hobe */}
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <Link
+                    href="/contact"
+                    className="group inline-flex h-9 items-center gap-1.5 rounded-full bg-[#E7C37A] px-4 text-xs font-semibold text-emerald-950 shadow-sm transition hover:bg-[#d9b468] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E7C37A]"
+                  >
+                    <Mail className="size-3.5" aria-hidden="true" />
+                    Contact Us
+                    <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  </Link>
                   <SocialLinks />
                 </div>
               </div>
@@ -108,26 +118,22 @@ export async function Footer() {
           </div>
         </Reveal>
 
-        {/* ---------- Contact CTA ---------- */}
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/5 p-6 text-center backdrop-blur-sm sm:flex-row sm:p-8 sm:text-left">
+        {/* ---------- Newsletter (UI only) ---------- */}
+        <div className="mt-8 flex flex-col gap-4 border-t border-white/10 pt-6 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h3 className="text-sm font-semibold text-white">Have a question about your event?</h3>
+            <p className="flex items-center gap-2 text-sm font-semibold text-white">
+              <Mail className="size-4 text-[#E7C37A]" aria-hidden="true" />
+              Join our newsletter
+            </p>
             <p className="mt-1 text-xs text-emerald-100/60">
-              Our team is happy to help you plan the perfect catering.
+              New packages, menus and event ideas - no spam.
             </p>
           </div>
-          <Link
-            href="/contact"
-            className="group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#E7C37A] px-6 text-sm font-semibold text-emerald-950 shadow-lg shadow-black/20 transition hover:bg-[#d9b468] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E7C37A]"
-          >
-            <Mail className="size-4" aria-hidden="true" />
-            Contact Us
-            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-          </Link>
+          <NewsletterForm />
         </div>
 
         {/* ---------- Bottom ---------- */}
-        <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-center text-xs text-emerald-100/50 sm:flex-row sm:text-left">
+        <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-center text-xs text-emerald-100/50 sm:flex-row sm:text-left">
           <p>© {year} CaterPro. All rights reserved.</p>
           <p>Built for customers, catering managers and administrators.</p>
         </div>

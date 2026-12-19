@@ -1,5 +1,6 @@
 
 import Navber from "@/components/navber";
+import { AssistantWidget } from "@/components/assistant/assistant-widget";
 import { Footer } from "@/components/layout/footer";
 import { Suspense } from "react";
 
@@ -19,6 +20,8 @@ export default function MainLayout({
                 {children}
             </main>
             <Footer/>
+            {/* Public page gulote ekbar-i mount hoy - AI Assistant */}
+            <AssistantWidget/>
         </>
     );
 }
