@@ -15,6 +15,11 @@ export async function requireRole(allowedRole: UserRole) {
     redirect("/login");
   }
 
+  // Admin deactivate kora account dashboard-e dhukte parbe na।
+  if ((session.user as { disabled?: boolean | null }).disabled) {
+    forbidden();
+  }
+
   const actualRole = normalizeRole(session.user);
 
   if (actualRole !== allowedRole) {

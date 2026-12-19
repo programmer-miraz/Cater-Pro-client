@@ -88,6 +88,17 @@ export type BookingWithCustomer = Booking & {
   customer: { name: string; email: string } | null;
 };
 
+export type ReviewItem = {
+  _id: string;
+  bookingId: string;
+  packageId: string;
+  customerName: string;
+  packageName: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+};
+
 export type AdminUser = {
   id: string;
   name: string;
@@ -96,6 +107,12 @@ export type AdminUser = {
   role: string;
   emailVerified: boolean;
   createdAt: string | null;
+};
+
+export type AdminUserDetails = AdminUser & {
+  disabled: boolean;
+  packageCount: number;
+  bookingCount: number;
 };
 
 export type AdminOverview = {
@@ -108,6 +125,7 @@ export type AdminOverview = {
   completedBookings: number;
   totalRevenue: number;
   successfulTransactions: number;
+  bookingStatusCounts?: Record<string, number>;
   recentBookings: BookingWithCustomer[];
 };
 

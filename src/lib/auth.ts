@@ -19,6 +19,13 @@ export const auth = betterAuth({
         // Client theke role pathano jabe na - user nije role set korte parbe na.
         input: false,
       },
+      // Admin manager account deactivate korle true hoy - access bondho।
+      disabled: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
+        input: false,
+      },
     },
   },
   socialProviders: {

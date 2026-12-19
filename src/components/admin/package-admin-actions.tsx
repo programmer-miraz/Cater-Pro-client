@@ -9,13 +9,16 @@ import { apiFetch } from "@/lib/api";
 
 type ActionKey = "approve" | "reject" | "visibility" | "delete";
 
+// Result toast-er type o message dutoi bole dey।
+type ActionResult = { message: string; type?: "success" | "info" };
+
 type PendingAction = {
   key: ActionKey;
   title: string;
   description: string;
   confirmLabel: string;
   destructive: boolean;
-  request: () => Promise<void>;
+  request: () => Promise<ActionResult>;
 };
 
 // Admin package actions: approval, visibility, delete।
@@ -32,18 +35,23 @@ export function PackageAdminActions({
   const [pending, setPending] = useState<PendingAction | null>(null);
   const [busy, setBusy] = useState<ActionKey | null>(null);
 
-  async function perform(key: ActionKey, request: () => Promise<void>) {
-    setBusy(key);
-    const toastId = toast.loading("Updating package...");
+  async function perform(action: PendingAction) {
+    setBusy(action.key);
+
+    // Delete-e loading toast nei - sudhu sesh-e success/error toast।
+    const loadingToastId =
+      action.key === "delete" ? null : toast.loading("Updating package...");
 
     try {
-      await request();
-      toast.success("Package updated", { id: toastId });
+      const result = await action.request();
+      const showToast = result.type === "info" ? toast.info : toast.success;
+      showToast(result.message, loadingToastId ? { id: loadingToastId } : undefined);
       router.refresh();
     } catch (caught) {
-      toast.error(caught instanceof Error ? caught.message : "Could not update the package.", {
-        id: toastId,
-      });
+      toast.error(
+        caught instanceof Error ? caught.message : "Could not update the package.",
+        loadingToastId ? { id: loadingToastId } : undefined
+      );
     } finally {
       setBusy(null);
     }
@@ -54,15 +62,26 @@ export function PackageAdminActions({
       method: "PATCH",
       body: { approval },
     });
+    return { message: approval === "approved" ? "Package approved" : "Package rejected" };
   };
 
   // Hide/Show less sensitive - confirm chara direct।
   const toggleVisibility = () =>
-    perform("visibility", async () => {
-      await apiFetch(`/admin/packages/${packageId}/visibility`, {
-        method: "PATCH",
-        body: { visible: !visible },
-      });
+    void perform({
+      key: "visibility",
+      title: "",
+      description: "",
+      confirmLabel: "",
+      destructive: false,
+      request: async () => {
+        await apiFetch(`/admin/packages/${packageId}/visibility`, {
+          method: "PATCH",
+          body: { visible: !visible },
+        });
+        return {
+          message: visible ? "Package hidden from the platform" : "Package is public again",
+        };
+      },
     });
 
   return (
@@ -133,10 +152,13 @@ export function PackageAdminActions({
                   `/admin/packages/${packageId}`,
                   { method: "DELETE" }
                 );
-                if (response.data.archived) {
-                  toast.info("Package archived because it has bookings.");
-                }
+                // List page-e ferot jai, tarpor result toast।
                 router.push("/dashboard/admin/packages");
+
+                // Bookings thakle delete noy archive hoy - seta info toast।
+                return response.data.archived
+                  ? { message: "Package archived because it has bookings", type: "info" as const }
+                  : { message: "Package deleted successfully" };
               },
             })
           }
@@ -156,7 +178,7 @@ export function PackageAdminActions({
         confirmLabel={pending?.confirmLabel}
         destructive={pending?.destructive}
         onConfirm={async () => {
-          if (pending) await perform(pending.key, pending.request);
+          if (pending) await perform(pending);
         }}
       />
     </>

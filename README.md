@@ -1,36 +1,51 @@
-# Cate-Pro Client
+# CaterPro – Catering Service Management Platform
 
-Next.js 16 (App Router, Turbopack) + BetterAuth + MongoDB frontend.
+CaterPro is a full-stack catering service management platform that connects customers with catering services. Customers can explore packages, book events, and make payments, while managers manage packages and event progress. Admins manage and monitor the platform.
 
-## Commands
+## Features
 
-```bash
-npm install
-npm run dev      # dev server
-npm run lint     # eslint (flat config)
-npx tsc --noEmit # typecheck
-npm run build    # production build + typecheck
-```
+- User authentication and role-based dashboards.
+- Browse, search, and filter catering packages.
+- Package and menu management.
+- Customer booking and booking management.
+- Event progress tracking.
+- Secure Stripe payment integration.
+- Transaction and payment history.
+- Admin management for users, packages, categories, bookings, and transactions.
+- Gemini AI-powered catering assistant.
+- Responsive and user-friendly interface.
 
-`.env`-e `MONGO_DB_URI`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` thakte hobe.
-GitHub login chai hole `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` add koro (na thakle provider-ta skip thakbe).
+## Technologies Used
 
-## Structure
+**Frontend:** Next.js, TypeScript, Tailwind CSS, shadcn/ui
 
-```
-src/app/
-├── (main)/      # public pages (home = (main)/page.tsx)
-├── (auth)/      # sign-in, sign-up
-├── api/auth/[...all]/route.ts  # BetterAuth catch-all handler
-└── dashboard/   # admin / manager / customer (dashboard/layout.tsx = shell)
-src/components/  # dashboard/ + shadcn ui/
-src/hooks/       # use-mobile (shadcn-generated)
-src/lib/         # auth.ts (server), auth-client.ts (browser), utils.ts
-```
+**Backend:** Express.js, TypeScript, MongoDB
 
-Import alias: `@/*` → `src/*`.
+**Authentication:** Better Auth, JWT
 
-Tailwind v4 CSS-first: `tailwind.config.*` / `postcss.config.*` nei — pipeline `next.config.ts`-e, theme `src/app/globals.css`-e.
-shadcn style `base-nova` (Radix na, `@base-ui/react`). Component add: `npx shadcn add <component>`.
+**Payment:** Stripe
 
-API backend alada `../api/` folder-e — modular Express + MongoDB scaffold.
+**AI Integration:** Google Gemini API
+
+## Environment Variables
+
+Configure the required environment variables in the frontend and backend `.env` files.
+
+See `.env.example` for the required variable names.
+
+Never expose secret keys or upload `.env` files to GitHub.
+
+## Installation
+
+1. Clone the frontend and backend repositories.
+2. Install dependencies using `npm install`.
+3. Configure the required environment variables.
+4. Start the backend server using `npm run dev`.
+5. Start the frontend using `npm run dev`.
+
+## Developer
+
+**Md. Miraz**
+
+Full-Stack Web Developer
+

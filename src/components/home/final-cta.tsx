@@ -28,13 +28,22 @@ export function FinalCta() {
               <p className="mt-2 max-w-md text-sm text-emerald-50/80">
                 Browse approved catering packages, compare menus and book with confidence.
               </p>
-              <Link
-                href="/packages"
-                className="group mt-6 inline-flex items-center gap-2 rounded-full bg-[#E7C37A] px-7 py-3 text-sm font-semibold text-emerald-950 shadow-lg shadow-black/20 transition hover:bg-[#d9b468]"
-              >
-                Explore Catering Packages
-                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-              </Link>
+              <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row">
+                <Link
+                  href="/packages"
+                  className="group inline-flex items-center gap-2 rounded-full bg-[#E7C37A] px-7 py-3 text-sm font-semibold text-emerald-950 shadow-lg shadow-black/20 transition hover:bg-[#d9b468]"
+                >
+                  Explore Catering Packages
+                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                </Link>
+                {/* Partner onboarding page nei - tai contact-e jai */}
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-9 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:boder-white/50 hover:bg-white/20"
+                >
+                  Become a Catering Partner
+                </Link>
+              </div>
             </div>
           </div>
         </Reveal>
