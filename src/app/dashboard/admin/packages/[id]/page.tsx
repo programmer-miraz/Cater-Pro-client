@@ -3,8 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ChefHat, UtensilsCrossed } from "lucide-react";
 
-import { ApprovalBadge } from "@/components/admin/approval-badge";
+import { ApprovalBadge } from "@/components/common/approval-badge";
 import { PackageAdminActions } from "@/components/admin/package-admin-actions";
+import { PackageForm } from "@/components/manager/package-form";
 import { serverApiFetch } from "@/lib/api-server";
 import type { CateringPackage } from "@/lib/catering-types";
 
@@ -22,6 +23,13 @@ export default async function AdminPackageDetailsPage({
     pkg = (await serverApiFetch<CateringPackage>(`/admin/packages/${id}`)).data;
   } catch {
     notFound();
+  }
+
+  let categories: string[] = [];
+  try {
+    categories = (await serverApiFetch<string[]>("/packages/categories", { auth: false })).data;
+  } catch {
+    categories = [];
   }
 
   return (
@@ -121,6 +129,12 @@ export default async function AdminPackageDetailsPage({
           </div>
         </div>
       </section>
+
+      {/* Admin full-field edit - manager form-er moto same validation backend-e */}
+      <div>
+        <h2 className="mb-3 text-lg font-semibold tracking-tight text-stone-900">Edit Package</h2>
+        <PackageForm pkg={pkg} categories={categories} apiBase="/admin/packages" />
+      </div>
     </div>
   );
 }

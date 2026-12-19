@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { UserRoleActions } from "@/components/admin/user-role-actions";
 import type { AdminUser } from "@/lib/catering-types";
@@ -34,7 +37,16 @@ export function AdminUserCard({ user }: { user: AdminUser }) {
         </div>
       </div>
 
-      <UserRoleActions userId={user.id} userName={user.name || user.email} currentRole={user.role} />
+      <div className="flex flex-wrap items-center gap-2">
+        <UserRoleActions userId={user.id} userName={user.name || user.email} currentRole={user.role} />
+        <Link
+          href={`/dashboard/admin/users/${user.id}`}
+          className="inline-flex items-center gap-1 rounded-lg border border-stone-200 px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:bg-stone-50"
+        >
+          Details
+          <ArrowRight className="size-3" aria-hidden="true" />
+        </Link>
+      </div>
     </li>
   );
 }

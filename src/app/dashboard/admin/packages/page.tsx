@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AlertCircle, Package, Users, UtensilsCrossed } from "lucide-react";
 
-import { ApprovalBadge } from "@/components/admin/approval-badge";
+import { ApprovalBadge } from "@/components/common/approval-badge";
 import { serverApiFetch } from "@/lib/api-server";
 import type { CateringPackage } from "@/lib/catering-types";
 
