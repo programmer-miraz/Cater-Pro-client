@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useRef, useState } from "react";
 import { ImagePlus, Loader2, Upload } from "lucide-react";
 
@@ -44,7 +43,11 @@ export function ImageUploader({
       const url = await uploadToImageBB(file);
       await onUploaded(url);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Image upload failed.");
+      // ImageBB down hole ba key invalid hole o form ta save kora jabe।
+      const reason = caught instanceof Error ? caught.message : "";
+      setError(
+        `Image upload failed - ImageBB may be down right now. You can still save without an image.${reason ? ` (${reason})` : ""}`
+      );
     } finally {
       setIsUploading(false);
     }
@@ -60,28 +63,38 @@ export function ImageUploader({
         className={`group relative overflow-hidden rounded-xl border border-dashed border-stone-300 bg-stone-50 transition hover:border-emerald-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:cursor-not-allowed ${className}`}
       >
         {imageUrl ? (
-          <Image
-            src={imageUrl}
-            alt="Uploaded preview"
-            fill
-            sizes="(min-width: 640px) 640px, 100vw"
-            className="object-cover"
-          />
+          <>
+            {/* Uploaded image ekhane-i dekhabe.
+                Plain img - karon URL dynamic (jekono host theke ashte pare)।
+                eslint-disable-next-line @next/next/no-img-element */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={imageUrl}
+              alt="Uploaded package preview"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            {/* Image thakle hover-e change icon */}
+            <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
+              {isUploading ? (
+                <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Upload className="size-5" aria-hidden="true" />
+              )}
+            </span>
+          </>
         ) : (
+          // Image na thakle hover chara-i upload prompt dekhabe।
           <span className="flex h-full min-h-16 flex-col items-center justify-center gap-1 p-2 text-stone-400">
-            <ImagePlus className="size-5" aria-hidden="true" />
-            <span className="text-center text-[10px] leading-tight">{label}</span>
+            {isUploading ? (
+              <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+            ) : (
+              <ImagePlus className="size-5" aria-hidden="true" />
+            )}
+            <span className="text-center text-[10px] leading-tight">
+              {isUploading ? "Uploading..." : label}
+            </span>
           </span>
         )}
-
-        {/* Hover-e upload/camera icon */}
-        <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-white opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
-          {isUploading ? (
-            <Loader2 className="size-5 animate-spin" aria-hidden="true" />
-          ) : (
-            <Upload className="size-5" aria-hidden="true" />
-          )}
-        </span>
       </button>
 
       <input

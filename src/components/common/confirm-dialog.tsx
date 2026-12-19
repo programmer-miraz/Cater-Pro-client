@@ -58,12 +58,19 @@ export function ConfirmDialog({
         </DialogHeader>
 
         <DialogFooter>
-          <Button variant="outline" disabled={isBusy} onClick={() => onOpenChange(false)}>
+          <Button
+            variant="outline"
+            className="cursor-pointer"
+            disabled={isBusy}
+            onClick={() => onOpenChange(false)}
+          >
             Cancel
           </Button>
           <Button
             variant={destructive ? "destructive" : "default"}
-            className={destructive ? "bg-red-600 text-white hover:bg-red-700" : "bg-emerald-900 text-white hover:bg-emerald-800"}
+            className={`cursor-pointer disabled:cursor-not-allowed ${
+              destructive ? "bg-red-600 text-white hover:bg-red-700" : "bg-emerald-900 text-white hover:bg-emerald-800"
+            }`}
             disabled={isBusy}
             onClick={handleConfirm}
           >

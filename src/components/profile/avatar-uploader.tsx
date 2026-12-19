@@ -52,7 +52,11 @@ export function AvatarUploader({
       const url = await uploadToImageBB(file);
       await onUploaded(url);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Image upload failed.");
+      // ImageBB down hole ba key invalid hole o baki kaj chaliye jabe।
+      const reason = caught instanceof Error ? caught.message : "";
+      setError(
+        `Image upload failed - ImageBB may be down right now. Please try again later.${reason ? ` (${reason})` : ""}`
+      );
     } finally {
       setIsUploading(false);
     }
