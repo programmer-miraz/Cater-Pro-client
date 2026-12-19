@@ -1,5 +1,6 @@
 
 import Navber from "@/components/navber";
+import { Footer } from "@/components/layout/footer";
 import { Suspense } from "react";
 
 
@@ -17,7 +18,7 @@ export default function MainLayout({
             <main className="flex-1">
                 {children}
             </main>
-            {/* <Footer/> */}
+            <Footer/>
         </>
     );
 }
