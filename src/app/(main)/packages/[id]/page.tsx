@@ -7,7 +7,7 @@ import { BookPackageButton } from "@/components/packages/book-package-button";
 
 import { auth } from "@/lib/auth";
 import { serverApiFetch } from "@/lib/api-server";
-import type { CateringPackage } from "@/lib/catering-types";
+import type { CateringPackage, ReviewItem } from "@/lib/catering-types";
 import { normalizeRole } from "@/lib/user-role";
 
 export const instant = false;
@@ -30,6 +30,23 @@ export default async function PackageDetailsPage({
     pkg = response.data;
   } catch {
     notFound();
+  }
+
+  // Asol customer review gulo (thakle)।
+  let reviews: { items: ReviewItem[]; averageRating: number; total: number } = {
+    items: [],
+    averageRating: 0,
+    total: 0,
+  };
+  try {
+    reviews = (
+      await serverApiFetch<{ items: ReviewItem[]; averageRating: number; total: number }>(
+        `/reviews/package/${id}`,
+        { auth: false }
+      )
+    ).data;
+  } catch {
+    reviews = { items: [], averageRating: 0, total: 0 };
   }
 
   return (
@@ -118,6 +135,44 @@ export default async function PackageDetailsPage({
             </article>
           ))}
         </div>
+      </section>
+
+      {/* ---------- Customer Reviews ---------- */}
+      <section className="mt-10">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="text-xl font-semibold tracking-tight text-stone-900">
+            Customer Reviews
+          </h2>
+          {reviews.total > 0 && (
+            <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">
+              ★ {reviews.averageRating} · {reviews.total} review{reviews.total === 1 ? "" : "s"}
+            </span>
+          )}
+        </div>
+
+        {reviews.items.length === 0 ? (
+          <p className="mt-3 rounded-2xl border border-dashed border-stone-300 bg-white p-6 text-sm text-stone-400">
+            No reviews yet. Customers can review this package after a completed and paid event.
+          </p>
+        ) : (
+          <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+            {reviews.items.map((review) => (
+              <li key={review._id} className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-stone-900">{review.customerName}</p>
+                  <span className="text-xs text-amber-600" aria-label={`${review.rating} out of 5 stars`}>
+                    {"★".repeat(review.rating)}
+                    <span className="text-stone-200">{"★".repeat(5 - review.rating)}</span>
+                  </span>
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-stone-500">{review.comment}</p>
+                <p className="mt-2 text-[10px] text-stone-300">
+                  {new Date(review.createdAt).toLocaleDateString()}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   );

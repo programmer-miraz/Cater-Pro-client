@@ -5,6 +5,7 @@ import { ArrowLeft, CalendarDays, MapPin, Users, UtensilsCrossed } from "lucide-
 import { BookingProgressTimeline } from "@/components/bookings/booking-progress-timeline";
 import { BookingStatusBadge } from "@/components/bookings/booking-status-badge";
 import { PayNowButton } from "@/components/bookings/pay-now-button";
+import { ReviewForm } from "@/components/bookings/review-form";
 import { CancelBookingButton } from "@/components/bookings/cancel-booking-button";
 import { serverApiFetch } from "@/lib/api-server";
 import type { Booking } from "@/lib/catering-types";
@@ -30,6 +31,18 @@ export default async function BookingDetailsPage({
   } catch {
     // Onno customer-er booking hole-o API 404 dey - tai notFound dekhai.
     notFound();
+  }
+
+  // Review shudhu completed + paid booking-e, ekbar-i।
+  const canReview = booking.status === "completed" && booking.paymentStatus === "paid";
+  let hasReview = false;
+  if (canReview) {
+    try {
+      await serverApiFetch(`/reviews/booking/${booking._id}`);
+      hasReview = true;
+    } catch {
+      hasReview = false;
+    }
   }
 
   return (
@@ -128,9 +141,18 @@ export default async function BookingDetailsPage({
                 <dt>Total amount</dt>
                 <dd>৳{booking.totalAmount.toLocaleString()}</dd>
               </div>
-              <div className="flex justify-between text-xs text-stone-400">
+              <div className="flex justify-between text-xs">
                 <dt>Payment</dt>
-                <dd>{booking.paymentStatus === "paid" ? "Paid" : "Unpaid"}</dd>
+                <dd>
+                  <span
+                    className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${booking.paymentStatus === "paid"
+                        ? "bg-green-100 text-green-700"
+                        : "bg-red-100 text-red-700"
+                      }`}
+                  >
+                    {booking.paymentStatus === "paid" ? "Paid" : "Unpaid"}
+                  </span>
+                </dd>
               </div>
             </dl>
 
@@ -155,6 +177,16 @@ export default async function BookingDetailsPage({
           </p>
         </section>
       </div>
+
+      {/* Review section - completed + paid hole */}
+      {canReview &&
+        (hasReview ? (
+          <p className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+            You already reviewed this booking. Thank you!
+          </p>
+        ) : (
+          <ReviewForm bookingId={booking._id} />
+        ))}
     </div>
   );
 }
